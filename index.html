@@ -1,711 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>WaveAway</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
-    @import url('https://unpkg.com/normalize.css') layer(normalize);
-
-    @layer normalize, base, demo, stick, effect, srollbar, debug;
-
-    @layer debug {
-      [data-debug='true'] li {
-        outline: 0.05em dashed currentColor;
-      }
-      [data-debug='true'] :is(h2, li:last-of-type) {
-        outline: 0.05em dashed canvasText;
-      }
-    }
-
-    @layer scrollbar {
-      @property --hue {
-        initial-value: 0;
-        syntax: '<number>';
-        inherits: false;
-      }
-      @property --chroma {
-        initial-value: 0;
-        syntax: '<number>';
-        inherits: true;
-      }
-
-      [data-sync-scrollbar='true'] {
-        scrollbar-color: oklch(var(--lightness) var(--chroma) var(--hue)) #0000;
-      }
-      @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
-        [data-sync-scrollbar='true'][data-animate='true'] {
-          timeline-scope: --list;
-          scrollbar-color: oklch(var(--lightness) var(--chroma, 0) var(--hue)) #0000;
-          animation-name: change, chroma-on, chroma-off;
-          animation-fill-mode: both;
-          animation-timing-function: linear;
-          animation-range: entry 50% exit 50%, entry 40% entry 50%,
-            exit 30% exit 40%;
-          animation-timeline: --list;
-          ul {
-            view-timeline: --list;
-          }
-        }
-      }
-
-      @keyframes change {
-        to {
-          --hue: var(--end);
-        }
-      }
-      @keyframes chroma-on {
-        to {
-          --chroma: 0.3;
-        }
-      }
-      @keyframes chroma-off {
-        to {
-          --chroma: 0;
-        }
-      }
-    }
-
-    @layer effect {
-      :root {
-        /* Ocean theme */
-        --start: 220;  
-        --end: 190;   
-        --lightness: 40%; 
-        --base-chroma: 0.3;
-      }
-      [data-theme='dark'] {
-        --lightness: 45%;
-      }
-      [data-theme='light'] {
-        --lightness: 40%;}
-      li:nth-child(1) {
-        color: rgb(16, 44, 71); 
-      }
-      li:nth-child(2) {
-        color: #15435e; 
-      }
-      li:nth-child(3) {
-        color: #15435e; 
-      }
-      li:nth-child(4) {
-        color: #3d738f; 
-      }
-      li:nth-child(5) {
-        color: #91c0d8; 
-      }
-      li:nth-child(6) {
-        color: #ffffff;
-      }
-      li:not(:nth-child(1)):not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)):not(:nth-child(5)):not(:nth-child(6)):not(:last-of-type) {
-        color: oklch(
-          var(--lightness) var(--base-chroma)
-            calc(var(--start) + (var(--step) * var(--i)))
-        );
-      }
-
-      @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
-        [data-animate='true'] {
-          li {
-            opacity: 0.2;
-            animation-name: brighten;
-
-            &:first-of-type {
-              --start-opacity: 1;
-            }
-            &:last-of-type {
-              --brightness: 1;
-              --end-opacity: 1;
-            }
-            animation-fill-mode: both;
-            animation-timing-function: linear;
-            animation-range: cover calc(50% - 1lh) calc(50% + 1lh);
-            animation-timeline: view();
-          }
-        }
-
-        @keyframes brighten {
-          0% {
-            opacity: var(--start-opacity, 0.2);
-          }
-          50% {
-            opacity: 1;
-            filter: brightness(var(--brightness, 1.2));
-          }
-          100% {
-            opacity: var(--end-opacity, 0.2);
-          }
-        }
-      }
-    }
-
-    @layer stick {
-      section:first-of-type {
-        --font-level: 6;
-        display: flex;
-        line-height: 1.25;
-        width: 100%;
-        padding-left: 5rem;
-      }
-      section:last-of-type {
-        min-height: 100vh;
-        display: flex;
-        place-items: center;
-        width: 100%;
-        justify-content: center;
-      }
-      main {
-        width: 100%;
-      }
-      section:first-of-type h2 {
-        position: sticky;
-        top: calc(50% - 0.5lh);
-        font-size: inherit;
-        margin: 0;
-        display: inline-block;
-        height: fit-content;
-        font-weight: 600;
-      }
-      ul {
-        font-weight: 600;
-        padding-inline: 0;
-        margin: 0;
-        list-style-type: none;
-      }
-
-      [data-snap='true'] {
-        scroll-snap-type: y proximity;
-
-        li {
-          scroll-snap-align: center;
-        }
-      }
-
-      h2,
-      li:last-of-type {
-        background: linear-gradient(
-          canvasText 50%,
-          color-mix(in oklch, canvas, canvasText 25%)
-        );
-        background-clip: text;
-        color: #0000;
-      }
-    }
-
-    @layer demo {
-      /*header styles */
-      header.main-header {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        place-items: center;
-        width: 100%;
-        padding-inline: 5rem;
-        position: relative;
-      }
-
-      .nav-header {
-        width: 100%;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 100;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 1rem 2rem;
-        background: rgba(0, 15, 31, 0.8);
-        backdrop-filter: blur(10px);
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-        box-sizing: border-box;
-      }
-
-      /* Logo container in nav */
-      .logo-container {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        flex-shrink: 0;
-      }
-
-      .logo-text {
-        font-weight: 700;
-        font-size: 1.5rem;
-        margin: 0;
-        color: white;
-        letter-spacing: 1px;
-        white-space: nowrap;
-      }
-
-      .logo-image {
-        height: 40px;
-        width: auto;
-      }
-
-      /*menu  */
-      .nav-menu {
-        display: flex;
-        gap: 2rem;
-        margin: 0;
-        padding: 0;
-        flex-wrap: nowrap;
-      }
-
-      .nav-link {
-        color: rgba(255, 255, 255, 0.8);
-        text-decoration: none;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        position: relative;
-        padding: 0.5rem;
-        font-size: 1.1rem;
-        white-space: nowrap;
-        display: block;
-      }
-
-      .nav-link:hover {
-        color: #40e0d0;
-      }
-
-      .nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: -5px;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background: #40e0d0;
-        transition: width 0.3s ease;
-      }
-
-      .nav-link:hover::after {
-        width: 100%;
-      }
-
-      .active-link {
-        color: #40e0d0;
-      }
-
-      .active-link::after {
-        width: 100%;
-        background: #40e0d0;
-      }
-
-      /*menu button*/
-      .mobile-menu-btn {
-        display: none;
-        background: none;
-        border: none;
-        color: white;
-        font-size: 1.5rem;
-        cursor: pointer;
-        z-index: 101;
-      }
-
-      /* Hero section with logo */
-      .hero-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2rem;
-        margin-top: 5rem;
-        text-align: center;
-        width: 100%;
-      }
-
-      .hero-logo {
-        height: 180px;
-        width: auto;
-        filter: drop-shadow(0 0 15px rgba(64, 224, 208, 0.5));
-      }
-
-      h1 {
-        --font-size-min: 22;  
-        --font-level: 7;   
-        text-wrap: pretty;
-        line-height: 0.8;
-        margin: 0;
-        background: linear-gradient(
-          canvasText 60%,
-          color-mix(in oklch, canvas, canvasText)
-        );
-        background-clip: text;
-        color: #0000;
-      }
-
-      /* Footer*/
-      footer {
-        text-align: center;
-        padding: 20px;
-        background: rgba(0, 15, 31, 0.8);
-        color: rgba(255, 255, 255, 0.6);
-        font-size: 0.9rem;
-      }
-    }
-
-    @layer base {
-      :root {
-        --font-size-min: 14;
-        --font-size-max: 20;
-        --font-ratio-min: 1.1;
-        --font-ratio-max: 1.33;
-        --font-width-min: 375;
-        --font-width-max: 1500;
-      }
-
-      html {
-        color-scheme: light dark;
-      }
-
-      [data-theme='light'] {
-        color-scheme: light only;
-      }
-
-      [data-theme='dark'] {
-        color-scheme: dark only;
-      }
-
-      :where(.fluid) {
-        --fluid-min: calc(
-          var(--font-size-min) * pow(var(--font-ratio-min), var(--font-level, 0))
-        );
-        --fluid-max: calc(
-          var(--font-size-max) * pow(var(--font-ratio-max), var(--font-level, 0))
-        );
-        --fluid-preferred: calc(
-          (var(--fluid-max) - var(--fluid-min)) /
-            (var(--font-width-max) - var(--font-width-min))
-        );
-        --fluid-type: clamp(
-          (var(--fluid-min) / 16) * 1rem,
-          ((var(--fluid-min) / 16) * 1rem) -
-            (((var(--fluid-preferred) * var(--font-width-min)) / 16) * 1rem) +
-            (var(--fluid-preferred) * var(--variable-unit, 100vi)),
-          (var(--fluid-max) / 16) * 1rem
-        );
-        font-size: var(--fluid-type);
-      }
-
-      *,
-      *:after,
-      *:before {
-        box-sizing: border-box;
-      }
-
-      body {
-        display: grid;
-        place-items: center;
-        /* Ocean-themed background */
-        background: linear-gradient(to bottom, #001f3f, #003366);
-        min-height: 100vh;
-        font-family: 'Geist', 'SF Pro Text', 'SF Pro Icons', 'AOS Icons',
-          'Helvetica Neue', Helvetica, Arial, sans-serif, system-ui;
-        margin: 0;
-      }
-
-      body::before {
-        --size: 45px;
-        --line: color-mix(in hsl, #8ab4f8, transparent 70%);
-        content: '';
-        height: 100vh;
-        width: 100vw;
-        position: fixed;
-        background: linear-gradient(
-              90deg,
-              var(--line) 1px,
-              transparent 1px var(--size)
-            )
-            50% 50% / var(--size) var(--size),
-          linear-gradient(var(--line) 1px, transparent 1px var(--size)) 50% 50% /
-            var(--size) var(--size);
-        mask: linear-gradient(-20deg, transparent 50%, white);
-        top: 0;
-        transform-style: flat;
-        pointer-events: none;
-        z-index: -1;
-      }
-
-      .bear-link {
-        color: canvasText;
-        position: fixed;
-        top: 1rem;
-        left: 1rem;
-        width: 48px;
-        aspect-ratio: 1;
-        display: grid;
-        place-items: center;
-        opacity: 0.8;
-      }
-
-      :where(.x-link, .bear-link):is(:hover, :focus-visible) {
-        opacity: 1;
-      }
-
-      .bear-link svg {
-        width: 75%;
-      }
-
-      /* Utilities */
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border-width: 0;
-      }
-    }
-
-    div.tp-dfwv {
-      position: fixed;
-    }
-
-    /*journey section */
-    .journey-section {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
-    .journey-container {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      justify-content: center;
-      gap: 2rem;
-      white-space: nowrap;
-    }
-    .journey-heading {
-      margin: 0;
-      --font-level: 4;
-      white-space: nowrap;
-    }
-
-    /*button design */
-    .start-button {
-      position: relative;
-      background: rgba(64, 224, 208, 0.2);  /* Subtle teal color */
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      border-radius: 30px;
-      padding: 0.8rem 2rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      color: white;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(5px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-
-    .start-button:hover {
-      background: rgba(64, 224, 208, 0.4);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      border-color: rgba(255, 255, 255, 0.5);
-    }
-    .start-button::before {
-      content: "〰";
-      margin-right: 8px;
-      font-size: 1.2em;
-      transform: rotate(-5deg);
-    }
-
-    /*styles*/
-    @media (max-width: 768px) {
-      .nav-header {
-        padding: 0.8rem 1.5rem;
-      }
-      
-      .mobile-menu-btn {
-        display: block;
-      }
-      
-      .nav-menu {
-        position: fixed;
-        top: 0;
-        right: -100%;
-        height: 100vh;
-        width: 250px;
-        flex-direction: column;
-        background: rgba(0, 15, 31, 0.95);
-        padding: 80px 30px 30px;
-        gap: 2rem;
-        transition: all 0.4s ease;
-        box-shadow: -5px 0 30px rgba(0, 0, 0, 0.2);
-      }
-      
-      .nav-menu.active {
-        right: 0;
-      }
-      
-      .nav-link {
-        font-size: 1.2rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .nav-header {
-        padding: 0.8rem 1rem;
-      }
-      
-      .logo-text {
-        font-size: 1.3rem;
-      }
-      
-      .logo-image {
-        height: 32px;
-      }
-      
-      .main-content {
-        padding: 100px 4% 40px;
-      }
-      
-      header.main-header {
-        padding-inline: 1rem;
-      }
-      
-      .hero-logo {
-        height: 140px;
-      }
-    }
-  </style>
-  <link rel="stylesheet" href="CSS/public-mobile.css">
-  <meta name="theme-color" content="#04192e">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WaveAway · Let the wave pass</title>
+  <meta name="description" content="WaveAway is a free online space to manage stress: track your mood, journal, breathe, listen to calming sounds and more.">
+  <script src="JS/theme-boot.js"></script>
+  <meta name="theme-color" content="#0B2545">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WaveAway · Let the wave pass">
+  <meta property="og:description" content="A calm space to manage stress: mood tracking, journaling, breathing, relaxing sounds and more.">
+  <meta property="og:image" content="assets/brand/waveaway-app-icon.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Urbanist:wght@500;600&display=swap">
+  <link rel="stylesheet" href="CSS/tokens.css">
+  <link rel="stylesheet" href="CSS/base.css">
+  <link rel="stylesheet" href="CSS/public.css">
 </head>
-<body data-theme="dark" data-animate="true" data-snap="true" data-sync-scrollbar="true">
-  <!-- header-->
-  <header class="nav-header">
-    <div class="logo-container">
-      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" class="logo-image">
-      <span class="logo-text">WaveAway</span>
+<body>
+  <header class="hero">
+    <div class="site-nav">
+      <a href="index.html" aria-label="WaveAway home">
+        <svg class="logo" role="img" aria-label="WaveAway"><use href="assets/brand/waveaway-logo.svg#logo"/></svg>
+      </a>
+      <nav aria-label="Main">
+        <a class="nav-home" href="index.html" aria-current="page">Home</a>
+        <a href="about.html">About</a>
+        <a class="nav-login" href="login.html">Login</a>
+      </nav>
     </div>
-    
-    <!--menu button -->
-    <button class="mobile-menu-btn" id="menu-toggle">☰</button>
-    
-    <nav class="nav-menu" id="nav-menu">
-      <a href="index.html" class="nav-link active-link">Home</a>
-      <a href="about.html" class="nav-link">About</a>
-      <a href="login.html" class="nav-link">Login</a>
-    </nav>
+
+    <svg class="hero-wave hero-wave--pc" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMin meet">
+      <path d="M126 196C153 250 183 532 234 532S294 244 342 244S399 484 450 484C495 484 501 388 564 388H6000" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <svg class="hero-wave hero-wave--phone" aria-hidden="true" viewBox="0 0 390 300">
+      <path d="M36 34C48 58 62 236 88 236S118 62 142 62S172 206 198 206C221 206 224 148 256 148H430" fill="none" stroke="currentColor" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="hero-foot">
+      <h1 class="hero-title">Let the wave pass.</h1>
+      <button type="button" class="scroll-cue" id="scroll-cue">
+        Scroll to see what you can do
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-down"/></svg>
+      </button>
+    </div>
   </header>
 
-  <!-- Main hero section -->
-  <header class="main-header">
-    <div class="hero-content">
-      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" class="hero-logo">
-      <h1 class="fluid">WaveAway</h1>
-    </div>
-  </header>
-  
   <main>
-    <section class="content fluid">
-      <h2><span aria-hidden="true">you can&nbsp;</span>
-        <span class="sr-only">you can do these things.</span>
+    <section class="youcan" aria-label="What you can do">
+      <h2>
+        <span class="youcan-label" id="youcan-label">you can</span>
+        <span class="youcan-words" id="youcan-words">
+          <span data-dist="0">breathe.</span>
+          <span data-dist="1">relax.</span>
+          <span data-dist="2">overcome.</span>
+          <span data-dist="3">evolve.</span>
+          <span data-dist="4">bloom.</span>
+          <span data-dist="5">WaveAway stress.</span>
+        </span>
       </h2>
-      <ul aria-hidden="true" style="--count: 7">
-        <li style="--i: 0">breathe.</li>
-        <li style="--i: 1">relax.</li>
-        <li style="--i: 2">overcome.</li>
-        <li style="--i: 3">evolve.</li>
-        <li style="--i: 4">bloom.</li>
-        <li style="--i: 5">WaveAway stress.</li>
-      </ul>
     </section>
-    <section class="journey-section">
-      <div class="journey-container">
-        <h2 class="fluid journey-heading">Start your stress relieving journey</h2>
-        <a href="login.html" class="start-button">Begin</a>
+
+    <section class="cta">
+      <div class="cta-inner">
+        <h2>Start your stress relieving journey</h2>
+        <a class="btn btn-primary" href="login.html">Begin</a>
       </div>
     </section>
   </main>
-  
-  <!--footer -->
-  <footer>
-    SCIENTAX &copy; 2025 | All Rights Reserved
+
+  <footer class="site-footer">
+    <svg class="logo" role="img" aria-label="WaveAway"><use href="assets/brand/waveaway-logo.svg#logo"/></svg>
+    <p>SCIENTAX © 2025. All rights reserved.</p>
   </footer>
-  
-  <script type="module">
-    // Scroll effect for the "you can ..." list. Browsers with CSS scroll timelines
-    // animate it in CSS; others get the GSAP fallback below.
-    const config = { theme: 'dark', animate: true, snap: true, start: 220, end: 190, scroll: true, debug: false }
-    const root = document.documentElement
-    root.dataset.theme = config.theme
-    root.dataset.syncScrollbar = config.scroll
-    root.dataset.animate = config.animate
-    root.dataset.snap = config.snap
-    root.dataset.debug = config.debug
-    root.style.setProperty('--start', config.start)
-    root.style.setProperty('--hue', config.start)
-    root.style.setProperty('--end', config.end)
 
-    if (!CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)')) {
-      try {
-        const { gsap } = await import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js')
-        const { ScrollTrigger } = await import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js')
-        gsap.registerPlugin(ScrollTrigger)
-        const items = gsap.utils.toArray('ul li')
-        gsap.set(items, { opacity: (i) => (i !== 0 ? 0.2 : 1) })
-
-        const between = { trigger: items[0], endTrigger: items[items.length - 1], start: 'center center', end: 'center center', scrub: 0.2 }
-        ScrollTrigger.create({
-          ...between,
-          animation: gsap.timeline()
-            .to(items.slice(1), { opacity: 1, stagger: 0.5 })
-            .to(items.slice(0, items.length - 1), { opacity: 0.2, stagger: 0.5 }, 0),
-        })
-        ScrollTrigger.create({
-          ...between,
-          animation: gsap.timeline().fromTo(root, { '--hue': config.start }, { '--hue': config.end, ease: 'none' }),
-        })
-        gsap.fromTo(root, { '--chroma': 0 }, { '--chroma': 0.3, ease: 'none', scrollTrigger: { scrub: 0.2, trigger: items[0], start: 'center center+=40', end: 'center center' } })
-        gsap.fromTo(root, { '--chroma': 0.3 }, { '--chroma': 0, ease: 'none', scrollTrigger: { scrub: 0.2, trigger: items[items.length - 2], start: 'center center', end: 'center center-=40' } })
-      } catch (err) {
-        // If the animation library can't load, just show the list plainly
-        console.warn('Scroll animation unavailable:', err)
-        document.querySelectorAll('ul li').forEach((li) => { li.style.opacity = 1 })
-      }
-    }
-  </script>
-  
-  <!--menu functionality-->
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const menuToggle = document.getElementById('menu-toggle');
-      const navMenu = document.getElementById('nav-menu');
-      
-      menuToggle.addEventListener('click', function() {
-        navMenu.classList.toggle('active');
-      });
-      const navLinks = document.querySelectorAll('.nav-link');
-      navLinks.forEach(link => {
-        link.addEventListener('click', function() {
-          navMenu.classList.remove('active');
-        });
-      });
-            document.addEventListener('click', function(event) {
-        if (!event.target.closest('.nav-menu') && 
-            !event.target.closest('.mobile-menu-btn') && 
-            navMenu.classList.contains('active')) {
-          navMenu.classList.remove('active');
-        }
-      });
-    });
-  </script>
-  
+  <script src="JS/landing.js"></script>
 </body>
 </html>

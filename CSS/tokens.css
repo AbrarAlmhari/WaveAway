@@ -12,6 +12,14 @@
   --band: #1B69AE;          /* quote band */
   --deep: #0B2545;          /* footer, breathing stage, game, login panel */
   --line: #8CC4EA;          /* large decorative line; never text on white */
+  --danger: #B3261E;        /* form errors */
+
+  /* Fixed brand surfaces (same in both themes): landing hero, About hero */
+  --hero: #0B2545;
+  --on-hero: #FFFFFF;
+  --on-hero-soft: #C3DDF0;
+  --on-hero-accent: #8CC4EA;
+  --on-hero-quote: #A9D3EF;
 
   --font-heading: "Urbanist", sans-serif;            /* 600 */
   --font-body: "Figtree", sans-serif;                /* 400, 500, 600 */
@@ -32,4 +40,5 @@
   --band: #12335F;
   --deep: #12335F;
   --line: #8CC4EA;
+  --danger: #FFB4AB;
 }
