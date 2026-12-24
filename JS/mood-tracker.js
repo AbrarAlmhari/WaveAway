@@ -6,7 +6,7 @@ function initializeMoodTracker() {
   setupEmojiButtons();
   
   // Setup save button listener
-  const saveBtn = document.querySelector('.save-btn');
+  const saveBtn = document.querySelector('#mood-tracker .save-btn');
   if (saveBtn) {
     saveBtn.addEventListener('click', saveMood);
   }
@@ -42,7 +42,7 @@ function saveMood() {
   const selectedEmoji = document.querySelector('.emoji-btn.active');
   
   if (!selectedEmoji) {
-    alert('Please select a mood emoji first!');
+    (window.WaveAway && window.WaveAway.showToast ? window.WaveAway.showToast('Please select a mood emoji first!') : alert('Please select a mood emoji first!'));
     return;
   }
   
@@ -238,17 +238,13 @@ function formatDate(date) {
   
   // Format the date string based on how recent it is
   if (date.toDateString() === today.toDateString()) {
-    return `Today at ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    return `Today at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
   } else if (date.toDateString() === yesterday.toDateString()) {
-    return `Yesterday at ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    return `Yesterday at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
   } else {
-    return `${date.toLocaleDateString()} at ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
   }
 }
 
-// Listen for component loaded event
-document.addEventListener('componentLoaded', function(e) {
-  if (e.detail.id === 'mood-tracker') {
-    initializeMoodTracker();
-  }
-});
+// Called once by main.js when the Mood Tracker tab is first shown
+window.initializeMoodTracker = initializeMoodTracker;

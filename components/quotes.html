@@ -1,6 +1,17 @@
 <div class="quotes-container">
-    <div class="quotes-box">
-      <p id="quote-text">Take a deep breath. Let the waves wash away your stress.</p>
-      <div class="wave-animation"></div>
-    </div>
+  <div class="quotes-box">
+    <p id="quote-text">Take a deep breath. Let the waves wash away your stress.</p>
+    <!-- Layered, parallax ocean waves -->
+    <svg class="quote-waves" viewBox="0 24 150 28" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="wa-gentle-wave" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z" />
+      </defs>
+      <g class="wa-wave-layers">
+        <use href="#wa-gentle-wave" x="48" y="0" />
+        <use href="#wa-gentle-wave" x="48" y="3" />
+        <use href="#wa-gentle-wave" x="48" y="5" />
+        <use href="#wa-gentle-wave" x="48" y="7" />
+      </g>
+    </svg>
   </div>
+</div>

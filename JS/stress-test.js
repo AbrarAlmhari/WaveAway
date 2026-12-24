@@ -1,7 +1,5 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize stress test - runs once when page loads
-    initStressTest();
-  });
+// The first-visit flow (onboarding.js) decides when to offer the stress check,
+// so it no longer pops up on its own over the welcome screen.
   
   function initStressTest() {
     // Check if the user has already taken the test
@@ -501,3 +499,4 @@ document.addEventListener('DOMContentLoaded', function() {
   // Make the function available globally
   window.showStressTest = showStressTest;
   window.retakeStressTest = retakeStressTest;
+  window.maybeShowStressTest = initStressTest; // shows it only if it was never taken or skipped

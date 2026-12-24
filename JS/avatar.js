@@ -1,6 +1,7 @@
 // Avatar Selection Functionality
 function initializeAvatarFunctionality() {
-  console.log('Initializing avatar functionality');
+  if (window.__avatarReady) return;
+  window.__avatarReady = true;
   
   // Get DOM elements
   const avatarButton = document.getElementById('avatar-button');
@@ -45,6 +46,21 @@ function initializeAvatarFunctionality() {
     }
   }
   
+  // If an avatar image ever fails to load, fall back to the default one
+  currentAvatar.addEventListener('error', function() {
+    if (!currentAvatar.src.endsWith('default-avatar.svg')) {
+      currentAvatar.src = 'assets/Pictures/default-avatar.svg';
+    }
+  });
+
+  // Lets onboarding set the avatar by id (e.g. "avatar3")
+  window.WaveAway = Object.assign(window.WaveAway || {}, {
+    setAvatar: function(avatarId) {
+      localStorage.setItem('selectedAvatar', avatarId);
+      currentAvatar.src = `assets/Pictures/${avatarId}.jpg`;
+    }
+  });
+
   //to open modal when avatar button is clicked
   avatarButton.addEventListener('click', function() {
     console.log('Avatar button clicked');

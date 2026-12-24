@@ -1,56 +1,186 @@
-
+/* =====================================================================
+   Light mode. WaveAway is designed dark-first; this keeps the same ocean
+   identity on a bright background with readable contrast everywhere.
+   ===================================================================== */
 body.light-mode {
-    background: linear-gradient(to bottom, #e0f7fa, #80deea);
-    color: #00363a;
-  }
-  
-  body.light-mode .tab-container {
-    background: rgba(255, 255, 255, 0.7);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-  }
-  
-  body.light-mode .tabs {
-    background: rgba(0, 0, 0, 0.05);
-  }
-  
-  body.light-mode .tab-btn {
-    color: rgba(0, 0, 0, 0.7);
-  }
-  
-  body.light-mode .tab-btn.active {
-    color: #003366;
-    background: rgba(255, 255, 255, 0.5);
-  }
-  
-  body.light-mode h1,
-  body.light-mode h2,
-  body.light-mode h3 {
-    color: #003366;
-  }
-  
-  body.light-mode .emoji-btn,
-  body.light-mode .journal-form input,
-  body.light-mode .journal-form textarea,
-  body.light-mode .chat-input input,
-  body.light-mode .audio-item {
-    background: rgba(255, 255, 255, 0.5);
-    color: #003366;
-  }
-  
-  body.light-mode .emoji-btn:hover,
-  body.light-mode .emoji-btn.selected {
-    background: rgba(255, 255, 255, 0.7);
-    border-color: #4ecdc4;
-  }
-  
-  body.light-mode .message {
-    color: #003366;
-  }
-  
-  body.light-mode .user-message {
-    background: rgba(78, 205, 196, 0.3);
-  }
-  
-  body.light-mode .bot-message {
-    background: rgba(255, 255, 255, 0.5);
-  }
+  --wa-text: #0b3a5b;
+  --wa-muted: #3f6680;
+  --wa-surface: rgba(255, 255, 255, 0.75);
+  --wa-surface-2: #ffffff;
+  --wa-border: rgba(0, 80, 130, 0.14);
+  --wa-shadow: 0 10px 30px rgba(0, 60, 100, 0.12);
+  --wa-accent: #1fb3a9;
+  background: linear-gradient(180deg, #f2fbfd 0%, #cdebf3 100%);
+  background-attachment: fixed;
+  color: var(--wa-text);
+}
+body.light-mode::before { --line: rgba(0, 110, 160, 0.10); }
+
+/* Header: light glass bar, the brand stays visible */
+body.light-mode .dash-header {
+  background: rgba(255, 255, 255, 0.82);
+  border-bottom-color: rgba(0, 80, 130, 0.12);
+  box-shadow: 0 2px 14px rgba(0, 60, 100, 0.08);
+}
+body.light-mode .dash-header h1 {
+  background: linear-gradient(90deg, #003a66 0%, #0f8f9e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+body.light-mode .avatar-btn { background: #fff; border-color: var(--wa-accent); }
+
+/* Headings and text */
+body.light-mode h1, body.light-mode h2, body.light-mode h3, body.light-mode h4 { color: #0b3a5b; }
+body.light-mode p, body.light-mode li, body.light-mode label, body.light-mode span { color: inherit; }
+
+/* Banner */
+body.light-mode .welcome-banner {
+  color: #fff;
+  background: linear-gradient(90deg, #1fb3a9, #2a8fd0);
+  box-shadow: 0 8px 22px rgba(0, 90, 140, 0.18);
+}
+
+/* Tabs */
+body.light-mode .tab-container { background: rgba(255, 255, 255, 0.72); border-color: rgba(0, 80, 130, 0.12); }
+body.light-mode .tabs { background: rgba(0, 70, 120, 0.06); border-bottom-color: rgba(0, 80, 130, 0.1); }
+body.light-mode .tab-btn { color: #4b6f87; }
+body.light-mode .tab-btn:hover { color: #0b3a5b; background: rgba(0, 90, 140, 0.05); }
+body.light-mode .tab-btn.active { color: #003a66; background: #fff; border-bottom-color: var(--wa-accent); }
+
+/* Inputs */
+body.light-mode .tab-content input[type="text"],
+body.light-mode .tab-content input[type="number"],
+body.light-mode .tab-content textarea,
+body.light-mode .tab-content select,
+body.light-mode .settings-panel input[type="text"],
+body.light-mode .settings-panel input[type="number"],
+body.light-mode .settings-panel select {
+  background-color: #fff;
+  color: #0b3a5b;
+  border-color: rgba(0, 80, 130, 0.22);
+}
+body.light-mode .tab-content select,
+body.light-mode .settings-panel select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230b3a5b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+body.light-mode .tab-content select option, body.light-mode .settings-panel select option { background: #fff; color: #0b3a5b; }
+body.light-mode .tab-content input::placeholder,
+body.light-mode .tab-content textarea::placeholder,
+body.light-mode .settings-panel input::placeholder { color: #7f9bb0; }
+
+/* Generic cards used across components */
+body.light-mode .emoji-btn,
+body.light-mode .audio-item,
+body.light-mode .mood-history-section,
+body.light-mode .journal-container,
+body.light-mode .entry-item,
+body.light-mode .journal-entry,
+body.light-mode .mood-entry,
+body.light-mode .breathe-info,
+body.light-mode .breathe-controls,
+body.light-mode .chat-panel,
+body.light-mode .chat-full-container,
+body.light-mode .bubble-controls,
+body.light-mode .stat-item {
+  background: rgba(255, 255, 255, 0.85);
+  color: #0b3a5b;
+  border-color: rgba(0, 80, 130, 0.12);
+  box-shadow: 0 6px 18px rgba(0, 60, 100, 0.08);
+}
+body.light-mode .emoji-btn:hover,
+body.light-mode .emoji-btn.active,
+body.light-mode .emoji-btn.selected { background: #e3f8f6; border-color: var(--wa-accent); }
+
+body.light-mode .filter-btn,
+body.light-mode .journal-tab,
+body.light-mode .view-history-btn,
+body.light-mode .game-btn:not(.primary-btn),
+body.light-mode .reset-chat-btn,
+body.light-mode .control-button {
+  background: #fff;
+  color: #0b3a5b;
+  border-color: rgba(0, 80, 130, 0.2);
+}
+body.light-mode .filter-btn.active,
+body.light-mode .journal-tab.active { background: var(--wa-accent); color: #fff; border-color: var(--wa-accent); }
+
+/* Chat */
+body.light-mode .chat-messages { background: transparent; }
+body.light-mode .message .message-content,
+body.light-mode .ai-message .message-content { background: #eef7fb; color: #0b3a5b; }
+body.light-mode .user-message .message-content { background: #d3f3f0; color: #0b3a5b; }
+body.light-mode .chat-input-area { background: rgba(255, 255, 255, 0.85); border-color: rgba(0, 80, 130, 0.12); }
+body.light-mode .chat-input-area input { background: #fff; color: #0b3a5b; }
+body.light-mode .disclaimer, body.light-mode .chat-subtitle { color: #4b6f87; }
+
+/* Breathe */
+body.light-mode .breathe-animation-container { background: rgba(255, 255, 255, 0.6); }
+body.light-mode .breathe-instruction, body.light-mode .breathe-timer { color: #0b3a5b; }
+
+/* Quran */
+body.light-mode .quran-reader { background: #ffffff; border-color: rgba(0, 80, 130, 0.12); }
+body.light-mode .quran-player { background: rgba(255, 255, 255, 0.85); }
+body.light-mode .quran-ctrl { color: #0b3a5b; border-color: rgba(0, 80, 130, 0.2); }
+body.light-mode .quran-ctrl.play { color: #fff; }
+body.light-mode .quran-ctrl:hover { background: rgba(0, 90, 140, 0.06); }
+body.light-mode .quran-ayah:hover { background: rgba(0, 90, 140, 0.04); }
+body.light-mode .quran-ayah.active { background: #e3f8f6; }
+body.light-mode .quran-surah-ar, body.light-mode .quran-ayah-num { color: #0f8f9e; border-color: #0f8f9e; }
+body.light-mode .quran-progress, body.light-mode .quran-toggle-track { background: rgba(0, 80, 130, 0.15); }
+body.light-mode .quran-nav-btn { border-color: rgba(0, 80, 130, 0.2); }
+body.light-mode .quran-nav-btn:hover:not(:disabled) { background: rgba(0, 90, 140, 0.06); }
+
+/* Settings panel */
+body.light-mode .settings-panel { background: rgba(255, 255, 255, 0.97); border-color: rgba(0, 80, 130, 0.15); box-shadow: 0 18px 45px rgba(0, 60, 100, 0.2); color: #0b3a5b; }
+body.light-mode .settings-panel h3,
+body.light-mode .setting-item label,
+body.light-mode .setting-label,
+body.light-mode .theme-icons { color: #0b3a5b; }
+body.light-mode .settings-close { color: #4b6f87; }
+body.light-mode .settings-head { border-bottom-color: rgba(0, 80, 130, 0.12); }
+body.light-mode .settings-link-btn { background: #f2f8fb; color: #0b3a5b; border-color: rgba(0, 80, 130, 0.15); }
+body.light-mode .settings-link-btn:hover { background: #e3f4f8; }
+body.light-mode .slider { background-color: rgba(0, 80, 130, 0.2); }
+body.light-mode .settings-hint { background: #e3f8f6; color: #0b3a5b; border-color: rgba(31, 179, 169, 0.45); }
+
+/* Avatar modal */
+body.light-mode .avatar-modal { background: rgba(200, 230, 240, 0.6); }
+body.light-mode .avatar-modal-content { background: #fff; }
+body.light-mode .avatar-modal-content h3 { color: #0b3a5b; }
+body.light-mode .avatar-cancel-btn { background: #f2f8fb; color: #0b3a5b; border-color: rgba(0, 80, 130, 0.2); }
+
+/* Welcome card + tour keep their dark glass look so they stand out in both themes */
+body.light-mode .ob-card h2,
+body.light-mode .wa-tour-card h3 { color: #fff; }
+body.light-mode .ob-card p,
+body.light-mode .wa-tour-card p { color: rgba(255, 255, 255, 0.85); }
+body.light-mode .ob-error { color: #ffb4b4; }
+
+/* Mini game + disabled buttons */
+body.light-mode .bubble-game-area { background: #fff; }
+body.light-mode .bubble-controls { background: #f2f9fc; }
+body.light-mode .stat-item { background: #fff; color: #3f6680; }
+body.light-mode .tab-content .game-btn:not(.primary-btn) { color: #0b3a5b; border-color: rgba(0, 80, 130, 0.25); }
+body.light-mode .tab-content .breathe-btn:disabled,
+body.light-mode .tab-content .game-btn:disabled { background: rgba(0, 80, 130, 0.1); color: rgba(11, 58, 91, 0.45); }
+
+/* Mood tracker card */
+body.light-mode .mood-tracker { background: rgba(255, 255, 255, 0.85); box-shadow: 0 6px 18px rgba(0, 60, 100, 0.08); }
+body.light-mode .section-divider hr { background: rgba(0, 80, 130, 0.12); }
+body.light-mode .mood-history-section { background: #f2f9fc; }
+
+/* Relaxing audio */
+body.light-mode .audio-container { background: linear-gradient(160deg, #ffffff, #e6f5fa); box-shadow: 0 8px 26px rgba(0, 60, 100, 0.1); }
+body.light-mode .audio-container .section-title { color: #0b3a5b; }
+body.light-mode .audio-item { background: #fff; }
+body.light-mode .audio-item:hover { background: #f4fbfd; }
+body.light-mode .audio-item.playing { background: #e3f8f6; border-color: rgba(31, 179, 169, 0.5); }
+body.light-mode .audio-title { color: #0b3a5b; }
+
+/* Audio controls and empty states */
+body.light-mode .audio-item .control-button { background: #e6f4f8; color: #0b3a5b; border: 1px solid rgba(0, 80, 130, 0.15); }
+body.light-mode .audio-item .control-button:hover { background: #d3eef3; }
+body.light-mode .volume-slider { background: rgba(0, 80, 130, 0.18); }
+body.light-mode .volume-icon { color: #3f6680; }
+body.light-mode .no-entries-message { color: #4b6f87; }

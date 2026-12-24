@@ -470,6 +470,53 @@
         align-self: flex-end;
       }
     }
+
+    /* Demo credentials card */
+    .demo-credentials {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      margin: 0.25rem 0 0.5rem;
+      border-radius: 12px;
+      background: rgba(78, 205, 196, 0.12);
+      border: 1px dashed rgba(78, 205, 196, 0.6);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .demo-text { display: flex; flex-direction: column; }
+    .demo-title { font-weight: 700; color: #4ECDC4; letter-spacing: 0.3px; }
+    .demo-credentials code {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .demo-credentials .demo-fill-btn {
+      flex-shrink: 0;
+      margin: 0;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      border-radius: 999px;
+      background: #4ECDC4;
+      color: #00263f;
+      border: none;
+    }
+    .demo-credentials .demo-fill-btn:hover { background: #6fe0d8; transform: translateY(-2px); }
+    .login-error {
+      margin: 0.25rem 0 0;
+      color: #ffb4b4;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    input.filled-flash { animation: filledFlash 0.9s ease; }
+    @keyframes filledFlash {
+      0% { box-shadow: 0 0 0 0 rgba(78, 205, 196, 0.8); }
+      100% { box-shadow: 0 0 0 10px rgba(78, 205, 196, 0); }
+    }
   </style>
 </head>
 <body>
@@ -519,16 +566,18 @@
       </div>
 
       
-      <div class="options-row">
-        <div class="remember-me">
-          <input type="checkbox" id="remember" />
-          <label for="remember" style="margin-bottom: 0">Remember me</label>
+      <div class="demo-credentials" role="note" aria-label="Demo login details">
+        <div class="demo-text">
+          <span class="demo-title">Demo account</span>
+          <span>Username: <code>user</code> &nbsp;·&nbsp; Password: <code>1234</code></span>
         </div>
-        <a href="#" class="forgot-password">Forgot password?</a>
+        <button type="button" id="fillDemo" class="demo-fill-btn">Fill in</button>
       </div>
+      <p class="login-error" id="loginError" role="alert" hidden>That username or password isn't right. Use the demo account above.</p>
 
       <button type="submit" id="loginBtn">Login</button>
-      
+    </form>
+
     <a href="index.html" class="back-link">Back to home</a>
   </div>
 
@@ -561,52 +610,34 @@
         }
       });
       
-      // Login form submission
+      // Login (demo only: there is no database, the credentials are shown on the page)
+      const DEMO_USER = 'user';
+      const DEMO_PASS = '1234';
       const loginForm = document.getElementById('loginForm');
-      
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const loginError = document.getElementById('loginError');
+
+      document.getElementById('fillDemo').addEventListener('click', function() {
+        usernameInput.value = DEMO_USER;
+        passwordInput.value = DEMO_PASS;
+        loginError.hidden = true;
+        [usernameInput, passwordInput].forEach(function(input) {
+          input.classList.remove('filled-flash');
+          void input.offsetWidth; // restart the animation
+          input.classList.add('filled-flash');
+        });
+        document.getElementById('loginBtn').focus();
+      });
+
       loginForm.addEventListener('submit', function(event) {
         event.preventDefault();
-        
-        const username = document.getElementById('username').value;
-        const password = document.getElementById('password').value;
-        
-        
-        if (username && password) {
-
-          localStorage.setItem('username', username);
-          
+        if (usernameInput.value.trim() === DEMO_USER && passwordInput.value === DEMO_PASS) {
+          localStorage.setItem('waveawayLoggedIn', 'true');
           window.location.href = 'dashboard.html';
         } else {
-          alert('Please enter both username and password');
+          loginError.hidden = false;
         }
-      });
-    });
-    document.addEventListener('DOMContentLoaded', function() {
-      const loginForm = document.getElementById('loginForm');
-      
-      loginForm.addEventListener('submit', function(e) {
-        e.preventDefault(); // Prevent default form submission
-        
-        // Get the username from the form
-        const username = document.getElementById('username').value;
-        
-        // Store the username in sessionStorage (temporary, cleared when browser is closed)
-        if (username) {
-          sessionStorage.setItem('waveawayUsername', username);
-        }
-        
-        // Redirect to dashboard page
-        window.location.href = 'dashboard.html';
-      });
-      
-      // Also add click event for signup link
-      const signupLink = document.querySelector('.signup-link');
-      signupLink.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        // Redirect directly to dashboard for now
-        // In a real app, this would go to a signup page first
-        window.location.href = 'dashboard.html';
       });
     });
   </script>

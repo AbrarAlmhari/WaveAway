@@ -1,11 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WaveAway Dashboard</title>
+  <link rel="icon" href="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png">
+
+  <!-- Apply the saved theme before anything paints, so light mode doesn't flash dark -->
+  <script>
+    // Demo login gate (no database): send visitors to the login page until they sign in
+    if (localStorage.getItem('waveawayLoggedIn') !== 'true') location.replace('login.html');
+    try {
+      var s = JSON.parse(localStorage.getItem('waveaway-settings') || '{}');
+      if (s.darkMode === false) document.documentElement.classList.add('light-mode-pending');
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
   <link rel="stylesheet" href="CSS/style.css">
-  <!-- Individual component CSS files -->
   <link rel="stylesheet" href="CSS/mood-tracker.css">
   <link rel="stylesheet" href="CSS/journal.css">
   <link rel="stylesheet" href="CSS/audio-player.css">
@@ -13,184 +29,149 @@
   <link rel="stylesheet" href="CSS/quran-reader.css">
   <link rel="stylesheet" href="CSS/chat.css">
   <link rel="stylesheet" href="CSS/settings.css">
-  <link rel="stylesheet" href="CSS/light-mode-style.css">
   <link rel="stylesheet" href="CSS/avatar.css">
   <link rel="stylesheet" href="CSS/quotes.css">
   <link rel="stylesheet" href="CSS/stress-test.css">
   <link rel="stylesheet" href="CSS/breathe.css">
+  <link rel="stylesheet" href="CSS/onboarding.css">
+  <!-- Shared look and light mode: loaded last so it wins -->
+  <link rel="stylesheet" href="CSS/theme.css">
+  <link rel="stylesheet" href="CSS/light-mode-style.css">
 </head>
 <body>
-  <header>
-    <div class="logo-container">
-      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" class="header-logo">
+  <script>if (document.documentElement.classList.contains('light-mode-pending')) document.body.classList.add('light-mode');</script>
+  <header class="dash-header">
+    <a class="logo-container" href="index.html" aria-label="WaveAway home">
+      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="" class="header-logo">
       <h1>WaveAway</h1>
+    </a>
+    <div class="avatar-container">
+      <button id="avatar-button" class="avatar-btn" aria-label="Change avatar" title="Change avatar">
+        <img id="current-avatar" src="assets/Pictures/default-avatar.svg" alt="Your avatar" />
+      </button>
     </div>
   </header>
-  
-<div class="avatar-container">
-  <button id="avatar-button" class="avatar-btn" aria-label="Change avatar">
-    <img id="current-avatar" src="assets/Pictures/default-avatar.jpg" alt="User avatar" />
-  </button>
-</div>
 
-<div id="avatar-modal" class="avatar-modal">
-  <div class="avatar-modal-content">
-    <h3>Choose Your Avatar</h3>
-    <div class="avatar-grid">
-      <!-- avatar options -->
-      <div class="avatar-option" data-avatar="avatar1">
-        <img src="assets/Pictures/avatar1.jpg" alt="Avatar option 1" />
+  <div id="avatar-modal" class="avatar-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
+    <div class="avatar-modal-content">
+      <h3 id="avatar-modal-title">Choose Your Avatar</h3>
+      <div class="avatar-grid">
+        <div class="avatar-option" data-avatar="avatar1"><img src="assets/Pictures/avatar1.jpg" alt="Avatar option 1" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar2"><img src="assets/Pictures/avatar2.jpg" alt="Avatar option 2" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar3"><img src="assets/Pictures/avatar3.jpg" alt="Avatar option 3" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar4"><img src="assets/Pictures/avatar4.jpg" alt="Avatar option 4" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar5"><img src="assets/Pictures/avatar5.jpg" alt="Avatar option 5" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar6"><img src="assets/Pictures/avatar6.jpg" alt="Avatar option 6" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar7"><img src="assets/Pictures/avatar7.jpg" alt="Avatar option 7" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar8"><img src="assets/Pictures/avatar8.jpg" alt="Avatar option 8" loading="lazy" /></div>
+        <div class="avatar-option" data-avatar="avatar9"><img src="assets/Pictures/avatar9.jpg" alt="Avatar option 9" loading="lazy" /></div>
       </div>
-      <div class="avatar-option" data-avatar="avatar2">
-        <img src="assets/Pictures/avatar2.jpg" alt="Avatar option 2" />
+      <div class="avatar-buttons">
+        <button id="avatar-cancel" class="avatar-cancel-btn">Cancel</button>
+        <button id="avatar-done" class="avatar-done-btn">Apply</button>
       </div>
-      <div class="avatar-option" data-avatar="avatar3">
-        <img src="assets/Pictures/avatar3.jpg" alt="Avatar option 3" />
-      </div>
-      <div class="avatar-option" data-avatar="avatar4">
-        <img src="assets/Pictures/avatar4.jpg" alt="Avatar option 4" />
-      </div>
-      <div class="avatar-option" data-avatar="avatar5">
-        <img src="assets/Pictures/avatar5.jpg" alt="Avatar option 5" />
-      </div>
-      <div class="avatar-option" data-avatar="avatar6">
-        <img src="assets/Pictures/avatar6.jpg" alt="Avatar option 6" />
-      </div>
-      <div class="avatar-option" data-avatar="avatar7">
-        <img src="assets/Pictures/avatar7.jpg" alt="Avatar option 7" />
-      </div>
-      <div class="avatar-option" data-avatar="avatar8">
-        <img src="assets/Pictures/avatar8.jpg" alt="Avatar option 8" />
-      </div>
-      <div class="avatar-option" data-avatar="avatar9">
-        <img src="assets/Pictures/avatar9.jpg" alt="Avatar option 9" />
-      </div>
-    </div>
-    <div class="avatar-buttons">
-      <button id="avatar-cancel" class="avatar-cancel-btn">Cancel</button>
-      <button id="avatar-done" class="avatar-done-btn">Apply</button>
     </div>
   </div>
-</div>
 
-  <!-- welcome banner -->
-  <div class="welcome-banner" id="welcome-banner">Welcome </div>
+  <main class="dash-main">
+    <!-- welcome banner -->
+    <div class="welcome-banner" id="welcome-banner">Welcome! Let's WaveAway your stress!</div>
 
-  <div class="tab-container">
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="mood-tracker">Mood Tracker</button>
-      <button class="tab-btn" data-tab="journal">Journal</button>
-      <button class="tab-btn" data-tab="audio-player">Relaxing Audio</button>
-      <button class="tab-btn" data-tab="chat">Venting Bot</button>
-      <button class="tab-btn" data-tab="bubble-game">Mini game</button>
-      <button class="tab-btn" data-tab="breathe">Breathe</button>
-      <button class="tab-btn" data-tab="quran">Quran</button>
+    <div class="tab-container">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="mood-tracker" role="tab"><i class="fas fa-smile" aria-hidden="true"></i><span>Mood Tracker</span></button>
+        <button class="tab-btn" data-tab="journal" role="tab"><i class="fas fa-book-open" aria-hidden="true"></i><span>Journal</span></button>
+        <button class="tab-btn" data-tab="audio-player" role="tab"><i class="fas fa-headphones" aria-hidden="true"></i><span>Relaxing Audio</span></button>
+        <button class="tab-btn" data-tab="chat" role="tab"><i class="fas fa-comments" aria-hidden="true"></i><span>Venting Bot</span></button>
+        <button class="tab-btn" data-tab="bubble-game" role="tab"><i class="fas fa-gamepad" aria-hidden="true"></i><span>Mini Game</span></button>
+        <button class="tab-btn" data-tab="breathe" role="tab"><i class="fas fa-wind" aria-hidden="true"></i><span>Breathe</span></button>
+        <button class="tab-btn" data-tab="quran" role="tab"><i class="fas fa-quran" aria-hidden="true"></i><span>Quran</span></button>
+      </div>
+
+      <!-- Each tab's HTML is loaded from components/ -->
+      <div id="mood-tracker" class="tab-content active" role="tabpanel"></div>
+      <div id="journal" class="tab-content" role="tabpanel"></div>
+      <div id="audio-player" class="tab-content" role="tabpanel"></div>
+      <div id="chat" class="tab-content" role="tabpanel"></div>
+      <div id="bubble-game" class="tab-content" role="tabpanel"></div>
+      <div id="breathe" class="tab-content" role="tabpanel"></div>
+      <div id="quran" class="tab-content" role="tabpanel"></div>
     </div>
-    
-    <!-- Component HTML files -->
-    <div id="mood-tracker" class="tab-content active"></div>
-    <div id="journal" class="tab-content"></div>
-    <div id="audio-player" class="tab-content"></div>
-    <div id="chat" class="tab-content"></div>
-    <div id="bubble-game" class="tab-content"></div>
-    <div id="quran" class="tab-content"></div>
-    <div id="avatar" class="tab-content"></div>
-    <div id="breathe" class="tab-content"></div>
-  </div>
+  </main>
 
   <!-- Settings Button and Panel -->
-  <button class="settings-btn" id="settings-btn">
-    <div class="settings-icon">⚙️</div>
+  <button class="settings-btn" id="settings-btn" aria-label="Open settings" title="Settings">
+    <i class="fas fa-cog settings-icon" aria-hidden="true"></i>
   </button>
 
-  <div class="settings-panel" id="settings-panel">
-    <h3>Settings</h3>
-    <div class="setting-item">
-      <label for="user-name">Your Name:</label>
-      <input type="text" id="user-name" placeholder="Enter your name" />
+  <div class="settings-panel" id="settings-panel" role="dialog" aria-labelledby="settings-title">
+    <div class="settings-head">
+      <h3 id="settings-title">Settings</h3>
+      <button type="button" class="settings-close" id="settings-close" aria-label="Close settings">&times;</button>
     </div>
+    <p class="settings-hint" id="settings-hint" hidden>Make WaveAway yours: add your birthday, pick a theme, then press <strong>Save Settings</strong>.</p>
+
     <div class="setting-item">
-      <label for="user-age">Your Age:</label>
-      <input
-        type="number"
-        id="user-age"
-        placeholder="Enter your age"
-        min="1"
-        max="120"
-      />
+      <label for="user-name">Your Name</label>
+      <input type="text" id="user-name" placeholder="Enter your name" maxlength="30" autocomplete="given-name" />
     </div>
+
     <div class="setting-item">
-      <label for="user-birthday">Your Birthday:</label>
-      <input
-        type="date"
-        id="user-birthday"
-        placeholder="Select your birthday"
-      />
-    </div>
-    <div class="setting-item">
-      <div class="theme-toggle">
-        <div class="theme-icons">
-          <span>☀️</span>
-          <span>Light</span>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="theme-toggle" />
-          <span class="slider"></span>
-        </label>
-        <div class="theme-icons">
-          <span>Dark</span>
-          <span>🌙</span>
-        </div>
+      <label for="birthday-month">Your Birthday</label>
+      <div class="birthday-picker">
+        <select id="birthday-month" aria-label="Birth month"><option value="">Month</option></select>
+        <select id="birthday-day" aria-label="Birth day"><option value="">Day</option></select>
+        <select id="birthday-year" aria-label="Birth year"><option value="">Year</option></select>
       </div>
     </div>
-    <button class="save-settings-btn" id="save-settings">
-      Save Settings
-    </button>
-  </div>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Get the welcome banner element
-      const welcomeBanner = document.getElementById('welcome-banner');
-      
-      // Check if there's a username stored in session
-      const username = sessionStorage.getItem('waveawayUsername');
-      
-      // Update welcome message
-      if (username) {
-        welcomeBanner.textContent = `Welcome, ${username}!`;
-      } else {
-        welcomeBanner.textContent = 'Welcome to WaveAway!';
-      }
-      
-      // You could also pre-fill the username in settings if you want
-      const userNameInput = document.getElementById('user-name');
-      if (userNameInput && username) {
-        userNameInput.value = username;
-      }
-    });
-  </script>
 
-  <!-- Main JavaScript -->
+    <div class="setting-item">
+      <label for="user-age">Your Age</label>
+      <input type="text" id="user-age" inputmode="numeric" maxlength="3" placeholder="Filled in from your birthday" autocomplete="off" />
+    </div>
+
+    <div class="setting-item">
+      <span class="setting-label">Theme</span>
+      <div class="theme-toggle">
+        <span class="theme-icons"><i class="fas fa-sun" aria-hidden="true"></i> Light</span>
+        <label class="switch">
+          <input type="checkbox" id="theme-toggle" aria-label="Dark mode" />
+          <span class="slider"></span>
+        </label>
+        <span class="theme-icons">Dark <i class="fas fa-moon" aria-hidden="true"></i></span>
+      </div>
+    </div>
+
+    <div class="settings-actions">
+      <button type="button" class="settings-link-btn" id="settings-change-avatar"><i class="fas fa-user-circle" aria-hidden="true"></i> Change avatar</button>
+      <button type="button" class="settings-link-btn" id="settings-restart-tour"><i class="fas fa-route" aria-hidden="true"></i> Take the tour</button>
+      <button type="button" class="settings-link-btn" id="settings-stress-test"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Stress check</button>
+      <a class="settings-link-btn" href="login.html" id="settings-logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log out</a>
+    </div>
+
+    <button class="save-settings-btn" id="save-settings">Save Settings</button>
+  </div>
+
+  <!-- Settings (endpoint for the Groq chatbot proxy) -->
+  <script src="JS/config.js"></script>
+
+  <!-- Core -->
   <script src="JS/main.js"></script>
-  
-  <!--  JavaScript files -->
+  <script src="JS/settings.js"></script>
+  <script src="JS/avatar.js"></script>
+
+  <!-- Tabs -->
   <script src="JS/mood-tracker.js"></script>
   <script src="JS/journal.js"></script>
-  <script src="JS/avatar.js"></script>
   <script src="JS/audio-player.js"></script>
   <script src="JS/chat.js"></script>
   <script src="JS/bubble-game.js"></script>
-  <script src="JS/quran-mode-switcher.js"></script>
   <script src="JS/quran-reader.js"></script>
-  <script src="JS/settings.js"></script>
-  <script src="JS/waves.js"></script>
   <script src="JS/quotes.js"></script>
   <script src="JS/stress-test.js"></script>
   <script src="JS/breathe.js"></script>
-  
 
-  <!-- PDF.js and YouTube API -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- First visit: name + avatar, settings, guided tour -->
+  <script src="JS/onboarding.js"></script>
 </body>
 </html>

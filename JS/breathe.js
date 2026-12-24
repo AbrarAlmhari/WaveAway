@@ -3,6 +3,7 @@ let breathingTimer = null;
 let remainingTime = 0;
 let exerciseActive = false;
 let breathingPhase = 'ready'; // ready, inhale, hold, exhale
+let phaseTimeout = null; // pending inhale/hold/exhale switch
 
 // Initialize breathing exercise
 function initializeBreathingExercise() {
@@ -50,6 +51,7 @@ function startBreathingExercise() {
   instruction.textContent = `Starting in ${countDown}...`;
   
   const countdownTimer = setInterval(() => {
+    if (!exerciseActive) { clearInterval(countdownTimer); return; } // stopped during countdown
     countDown--;
     if (countDown > 0) {
       instruction.textContent = `Starting in ${countDown}...`;
@@ -87,6 +89,8 @@ function startBreathingExercise() {
 
 // Stop breathing exercise
 function stopBreathingExercise() {
+  clearTimeout(phaseTimeout);
+  phaseTimeout = null;
   if (breathingTimer) {
     clearInterval(breathingTimer);
     breathingTimer = null;
@@ -125,6 +129,7 @@ function updateBreathingPhase(phase) {
   const breatheCircle = document.querySelector('.breathe-circle');
   const instruction = document.querySelector('.breathe-instruction');
   
+  clearTimeout(phaseTimeout);
   // Remove all phase classes
   breatheCircle.classList.remove('inhale', 'hold', 'exhale');
   
@@ -136,21 +141,21 @@ function updateBreathingPhase(phase) {
       instruction.textContent = 'Inhale slowly...';
       breatheCircle.classList.add('inhale');
       // Move to hold phase after 4 seconds
-      setTimeout(() => updateBreathingPhase('hold'), 4000);
+      phaseTimeout = setTimeout(() => updateBreathingPhase('hold'), 4000);
       break;
       
     case 'hold':
       instruction.textContent = 'Hold...';
       breatheCircle.classList.add('hold');
       // Move to exhale phase after 4 seconds
-      setTimeout(() => updateBreathingPhase('exhale'), 4000);
+      phaseTimeout = setTimeout(() => updateBreathingPhase('exhale'), 4000);
       break;
       
     case 'exhale':
       instruction.textContent = 'Exhale slowly...';
       breatheCircle.classList.add('exhale');
       // Move back to inhale after 4 seconds
-      setTimeout(() => updateBreathingPhase('inhale'), 4000);
+      phaseTimeout = setTimeout(() => updateBreathingPhase('inhale'), 4000);
       break;
   }
 }

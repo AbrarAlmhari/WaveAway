@@ -33,7 +33,7 @@ const wavesQuotes = [
       return;
     }
     
-    let currentIndex = 0;
+    let currentIndex = Math.floor(Math.random() * wavesQuotes.length);
     
     // Function to display a new quote
     function displayNewQuote() {
@@ -55,18 +55,11 @@ const wavesQuotes = [
     }
     
     // Display initial quote
-    quoteElement.textContent = wavesQuotes[0];
+    quoteElement.textContent = wavesQuotes[currentIndex];
     
     // Change quote every 8 seconds
     setInterval(displayNewQuote, 8000);
   }
   
-  // Initialize quotes when the component is loaded
-  document.addEventListener('componentLoaded', function(event) {
-    if (event.detail.id === 'quotes') {
-      initializeQuotes();
-    }
-  });
-  
-  // Also export the function for direct calling
+  // Called once by main.js after the quotes component loads
   window.initializeQuotes = initializeQuotes;

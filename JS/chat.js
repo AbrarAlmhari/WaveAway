@@ -930,41 +930,81 @@ function initializeChat() {
         micBtn.disabled = false;
     };
 } else {
-    micBtn.style.display = 'none'; // Hide mic if not supported
+    if (micBtn) micBtn.style.display = 'none'; // Hide mic if not supported
 }
-  function sendMessage() {
+  // Recent turns sent to the AI so it remembers the conversation
+  const history = [];
+  const MAX_HISTORY = 12;
+  let busy = false;
+
+  function remember(role, content) {
+      history.push({ role, content });
+      while (history.length > MAX_HISTORY) history.shift();
+  }
+
+  // Ask the Groq-backed proxy (see worker/README.md). Returns null if it isn't set up or fails.
+  async function askAI() {
+      const url = (window.WAVEAWAY_CONFIG && window.WAVEAWAY_CONFIG.chatApiUrl || '').trim();
+      if (!url) return null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+          const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ messages: history }),
+              signal: controller.signal,
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return typeof data.reply === 'string' && data.reply.trim() ? data.reply.trim() : null;
+      } catch (err) {
+          console.warn('AI chat unavailable, using the offline assistant instead:', err.message);
+          return null;
+      } finally {
+          clearTimeout(timer);
+      }
+  }
+
+  async function sendMessage() {
       const message = messageInput.value.trim();
-      if (message === '') return;
-      
-      // Add user message to the chat
+      if (message === '' || busy) return;
+      busy = true;
+      sendBtn.disabled = true;
+
       addMessage(message, 'user');
-      
-      // Clear input field
+      remember('user', message);
       messageInput.value = '';
-      
-      // Focus on input for next message
       messageInput.focus();
-      
-      // Show typing indicator
       showTypingIndicator();
-      
-      // Calculate response time based on message length
-      const responseTime = calculateResponseTime(message);
-      
-      // Generate AI response after a realistic delay
-      setTimeout(() => {
-          // Hide typing indicator
-          hideTypingIndicator();
-          
-          // Get response from engine
-          const response = responseEngine.generateResponse(message);
-          
-          // Add bot message to the chat
-          addMessage(response, 'ai');
-          
-          // Scroll to latest message
-          scrollToBottom();
-      }, responseTime);
+
+      const started = Date.now();
+      let reply = await askAI();
+      if (!reply) {
+          // Offline assistant: wait a natural-feeling moment so it doesn't answer instantly
+          const wait = calculateResponseTime(message) - (Date.now() - started);
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          reply = responseEngine.generateResponse(message);
+      }
+
+      hideTypingIndicator();
+      addMessage(reply, 'ai');
+      remember('assistant', reply);
+      scrollToBottom();
+      busy = false;
+      sendBtn.disabled = false;
+  }
+
+  // Reset button: clear the conversation (it was not wired up before)
+  const resetBtn = document.getElementById('reset-chat-btn');
+  if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+          history.length = 0;
+          responseEngine.resetConversation();
+          chatMessages.innerHTML = '';
+          addMessage("Hello! I'm here to listen and support you. How are you feeling today?", 'ai');
+          messageInput.focus();
+      });
   }
 
   /**
@@ -1031,8 +1071,10 @@ function initializeChat() {
    * @returns {string} - HTML formatted message
    */
   function processMessageText(text) {
+      // Escape HTML first so replies can never inject markup
+      const safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // Split into paragraphs
-      const paragraphs = text.split('\n\n');
+      const paragraphs = safe.split(/\n{2,}/);
       
       // Process each paragraph
       const processedParagraphs = paragraphs.map(paragraph => {

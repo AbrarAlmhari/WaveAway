@@ -1,19 +1,4 @@
-// Listen for component initialization
-document.addEventListener('DOMContentLoaded', function() {
-  // Check if we're already in a fully loaded document
-  if (document.querySelector('.journal-container')) {
-    initJournal();
-  }
-});
-
-// Listen for component loaded event from main.js
-document.addEventListener('componentLoaded', function(e) {
-  if (e.detail.id === 'journal') {
-    initJournal();
-  }
-});
-
-// Also hook into the main.js initialization function
+// Called once by main.js when the Journal tab is first shown
 function initializeJournal() {
   // This function is called by main.js
   initJournal();
@@ -84,13 +69,13 @@ function initJournal() {
         });
         localStorage.setItem('journal', JSON.stringify(entries));
         
-        alert('Journal entry saved!');
+        (window.WaveAway && window.WaveAway.showToast ? window.WaveAway.showToast('Journal entry saved!') : alert('Journal entry saved!'));
         
         // Reset form
         titleInput.value = '';
         contentInput.value = '';
       } else {
-        alert('Please fill in both title and content');
+        (window.WaveAway && window.WaveAway.showToast ? window.WaveAway.showToast('Please fill in both title and content') : alert('Please fill in both title and content'));
       }
     });
   }

@@ -1,0 +1,182 @@
+/* ===== First-visit welcome card ===== */
+.ob-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 18, 40, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.ob-overlay.show { opacity: 1; }
+
+.ob-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 2rem 2rem 1.75rem;
+  border-radius: 20px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, #0a3358 0%, #002544 100%);
+  border: 1px solid rgba(78, 205, 196, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.35s cubic-bezier(.2, .8, .2, 1);
+}
+.ob-overlay.show .ob-card { transform: none; }
+
+.ob-logo { width: 72px; height: 72px; border-radius: 50%; margin-bottom: 0.5rem; }
+
+.ob-steps { display: flex; justify-content: center; gap: 6px; margin-bottom: 1rem; }
+.ob-dot { width: 28px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); transition: background 0.3s; }
+.ob-dot.active { background: #4ECDC4; }
+
+.ob-step { display: none; }
+.ob-step.active { display: block; animation: obFade 0.35s ease; }
+@keyframes obFade { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+.ob-card h2 { margin: 0 0 0.4rem; font-size: 1.6rem; color: #fff; }
+.ob-sub { margin: 0 0 1.25rem; color: rgba(255, 255, 255, 0.75); line-height: 1.5; }
+
+.ob-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.ob-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+.ob-input:focus { border-color: #4ECDC4; box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.25); }
+.ob-error { margin: 0.5rem 0 0; color: #ffb4b4; font-size: 0.9rem; }
+
+.ob-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  justify-items: center;
+  margin-bottom: 0.5rem;
+}
+.ob-avatar {
+  width: 84px;
+  height: 84px;
+  padding: 3px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.ob-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.ob-avatar:hover { transform: translateY(-3px); border-color: rgba(78, 205, 196, 0.5); }
+.ob-avatar.selected { border-color: #4ECDC4; box-shadow: 0 0 0 4px rgba(78, 205, 196, 0.25), 0 8px 20px rgba(0, 0, 0, 0.3); }
+.ob-avatar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.ob-actions { display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.25rem; }
+
+/* Shared button style (welcome card + tour) */
+.ob-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, opacity 0.2s;
+}
+.ob-btn.primary { background: #4ECDC4; color: #00263f; }
+.ob-btn.primary:hover:not(:disabled) { background: #6fe0d8; transform: translateY(-2px); }
+.ob-btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.ob-btn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.ob-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+body.ob-open { overflow: hidden; }
+
+/* Settings panel hint shown right after onboarding */
+.settings-hint {
+  margin: -0.5rem 0 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  background: rgba(78, 205, 196, 0.15);
+  border: 1px solid rgba(78, 205, 196, 0.4);
+  color: #e8fffd;
+}
+
+/* ===== Guided tour ===== */
+.wa-tour { position: fixed; inset: 0; z-index: 2900; opacity: 0; transition: opacity 0.3s ease; }
+.wa-tour.show { opacity: 1; }
+.wa-tour-blocker { position: absolute; inset: 0; }
+
+.wa-tour-spot {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(0, 12, 30, 0.7), 0 0 0 3px #4ECDC4, 0 0 24px rgba(78, 205, 196, 0.6);
+  transition: left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease, border-radius 0.35s ease;
+  pointer-events: none;
+}
+.wa-tour-spot.none { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 9999px rgba(0, 12, 30, 0.7); }
+
+.wa-tour-card {
+  position: fixed;
+  width: min(360px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 1.1rem 1.2rem 1rem;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(160deg, #0a3358, #002544);
+  border: 1px solid rgba(78, 205, 196, 0.45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  transition: left 0.35s ease, top 0.35s ease;
+}
+.wa-tour-card.enter { animation: tourIn 0.3s ease; }
+@keyframes tourIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.wa-tour-progress { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); overflow: hidden; margin-bottom: 0.8rem; }
+.wa-tour-progress span { display: block; height: 100%; background: #4ECDC4; transition: width 0.35s ease; }
+.wa-tour-card h3 { margin: 0 0 0.35rem; font-size: 1.15rem; color: #fff; }
+.wa-tour-text { margin: 0 0 1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; }
+
+.wa-tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.wa-tour-nav { display: flex; align-items: center; gap: 0.4rem; }
+.wa-tour-nav .ob-btn { padding: 0.5rem 1rem; font-size: 0.9rem; }
+.wa-tour-count { font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); margin-right: 0.25rem; white-space: nowrap; }
+.wa-tour-skip {
+  background: none;
+  border: none;
+  padding: 0.4rem 0;
+  color: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wa-tour-skip:hover { color: #fff; }
+
+@media (max-width: 480px) {
+  .ob-card { padding: 1.5rem 1.25rem; }
+  .ob-avatar { width: 70px; height: 70px; }
+  .wa-tour-count { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-overlay, .ob-card, .wa-tour, .wa-tour-spot, .wa-tour-card { transition: none; }
+  .ob-step.active, .wa-tour-card.enter { animation: none; }
+}

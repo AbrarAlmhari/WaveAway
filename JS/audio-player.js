@@ -1,19 +1,5 @@
 // Audio player functionality with looping
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('Audio player script loaded');
-  
-  const audioPlayerTab = document.getElementById('audio-player');
-  if (audioPlayerTab && audioPlayerTab.classList.contains('active')) {
-    initializeAudioPlayer();
-  }
-});
-
-document.addEventListener('componentLoaded', (event) => {
-  if (event.detail.id === 'audio-player') {
-    console.log('Audio player component loaded event received');
-    initializeAudioPlayer();
-  }
-});
+// initializeAudioPlayer() is called once by main.js when the tab is first shown
 
 //main initialization function for the audio player
 function initializeAudioPlayer() {
@@ -97,7 +83,7 @@ function initializeAudioPlayer() {
           })
           .catch(error => {
             console.error('Error playing audio:', error);
-            alert('Unable to play audio. Please check if the audio file exists at the correct path.');
+            (window.WaveAway && window.WaveAway.showToast ? window.WaveAway.showToast('Unable to play audio. Please check if the audio file exists at the correct path.') : alert('Unable to play audio. Please check if the audio file exists at the correct path.'));
           });
       } else {
         //Pause this audio

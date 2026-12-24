@@ -14,7 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
     spawnInterval: null,
     maxBubbles: 30, // Maximum number of bubbles to prevent performance issues
     
+    initialized: false,
+
     init: function() {
+      if (this.initialized) return; // only wire the buttons once
       // Get all required DOM elements
       this.container = document.getElementById('bubble-container');
       this.startButton = document.getElementById('start-game');
@@ -24,10 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
       
       // Check if elements exist before continuing
       if (!this.container || !this.startButton || !this.resetButton || !this.poppedCounter || !this.timer) {
-        console.error("Required bubble game elements not found!");
-        setTimeout(() => this.init(), 300); // Retry after 300ms
-        return;
+        return; // tab not loaded yet; main.js calls initBubbleGame() once it is
       }
+      this.initialized = true;
       
       console.log("Bubble game elements found, initializing game");
       
@@ -337,9 +339,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Initialize bubble game
-  bubbleGame.init();
-  
   // Make the initialization function available globally
   window.initBubbleGame = function() {
     bubbleGame.init();

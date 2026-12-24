@@ -1,64 +1,52 @@
-<h2>Quran Reader</h2>
-<!-- Mode Selection Tabs -->
-<div class="quran-mode-selection">
-  <button class="quran-mode-btn active" data-mode="read">Read Quran</button>
-  <button class="quran-mode-btn" data-mode="listen">Listen to Recitation</button>
-</div>
+<div class="quran-wrap">
+  <div class="quran-head">
+    <h2>Quran</h2>
+    <p class="quran-sub">Read with translation, or listen and follow along verse by verse.</p>
+  </div>
 
-<div class="quran-container">
-  <!-- PDF Reading Mode -->
-  <div id="read-mode" class="quran-mode active">
-    <div class="quran-controls">
-      <div class="navigation-controls">
-        <button id="prev-page">Previous Page</button>
-        <span id="page-num">Page: 1 / 624</span>
-        <button id="next-page">Next Page</button>
-      </div>
-      
-      <div class="search-box">
-        <input
-        type="text"
-        id="quran-search"
-        min="1"
-        placeholder="Search pages number..."
-      />
+  <div class="quran-toolbar">
+    <label class="quran-field">
+      <span>Surah</span>
+      <select id="quran-surah" aria-label="Choose a surah"><option>Loading…</option></select>
+    </label>
+    <label class="quran-field">
+      <span>Reciter</span>
+      <select id="quran-reciter" aria-label="Choose a reciter">
+        <option value="ar.alafasy">Mishary Alafasy</option>
+        <option value="ar.abdulbasitmurattal">Abdul Basit</option>
+        <option value="ar.husary">Mahmoud Al-Husary</option>
+        <option value="ar.minshawi">Al-Minshawi</option>
+        <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
+        <option value="ar.mahermuaiqly">Maher Al-Muaiqly</option>
+      </select>
+    </label>
+    <label class="quran-toggle">
+      <input type="checkbox" id="quran-translation" checked>
+      <span class="quran-toggle-track" aria-hidden="true"></span>
+      <span>English translation</span>
+    </label>
+  </div>
 
-        
-        <button id="search-btn">Search</button>
-      </div>
-    </div>
-    
-    <!-- PDF Viewer -->
-    <div id="pdf-viewer">
-      <canvas id="pdf-canvas"></canvas>
-    </div>
-    
-    <!-- Search Results -->
-    <div id="search-results" class="search-results" style="display: none;">
-      <h3>Search Results</h3>
-      <div id="results-list"></div>
+  <div class="quran-player" aria-label="Recitation player">
+    <button type="button" class="quran-ctrl" id="quran-prev-ayah" aria-label="Previous verse" title="Previous verse"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+    <button type="button" class="quran-ctrl play" id="quran-play" aria-label="Play recitation" title="Play recitation"><i class="fas fa-play" aria-hidden="true"></i></button>
+    <button type="button" class="quran-ctrl" id="quran-next-ayah" aria-label="Next verse" title="Next verse"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+    <div class="quran-now">
+      <span class="quran-now-label" id="quran-now">Press play to listen</span>
+      <div class="quran-progress"><span id="quran-progress-bar"></span></div>
     </div>
   </div>
-  
-  <!-- Audio Recitation Mode -->
-  <div id="listen-mode" class="quran-mode">
-    <div class="recitation-container">
-      <h3>Select Surah to Listen</h3>
-      
-      <div class="recitation-controls">
-        <select id="surah-select">
-          <option value="">Select Surah</option>
-          <option value="1">1. Al-Fatiha</option>
-          <option value="2">2. Al-Baqarah</option>
-          <option value="3">3. Aal-Imran</option>
-          <option value="4">4. An-Nisa</option>
-          <option value="5">5. Al-Ma'idah</option>
-        </select>
-        <button id="load-recitation">Play Recitation</button>
-      </div>
-      <!-- YouTube Player for Recitations -->
-      <div id="youtube-player-container"></div>
-    </div>
-  </div>
-</div>
 
+  <div class="quran-reader" id="quran-reader">
+    <div class="quran-surah-head" id="quran-surah-head"></div>
+    <div class="quran-bismillah" id="quran-bismillah" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <ol class="quran-ayahs" id="quran-ayahs" aria-live="polite"></ol>
+    <div class="quran-status" id="quran-status" role="status"></div>
+  </div>
+
+  <div class="quran-surah-nav">
+    <button type="button" class="quran-nav-btn" id="quran-prev-surah"><i class="fas fa-chevron-left" aria-hidden="true"></i> <span>Previous surah</span></button>
+    <button type="button" class="quran-nav-btn" id="quran-next-surah"><span>Next surah</span> <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+  </div>
+  <p class="quran-credit">Text, translation (Saheeh International) and audio from <a href="https://alquran.cloud" target="_blank" rel="noopener">alquran.cloud</a>.</p>
+</div>
