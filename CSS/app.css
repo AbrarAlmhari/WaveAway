@@ -72,13 +72,13 @@
 }
 
 /* ---------- Link list (More page, settings shortcuts) ---------- */
-.link-list { display: flex; flex-direction: column; }
-.link-list > a, .link-list > button {
+.link-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.link-list > a, .link-list > button, .link-list > li > a {
   display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; padding: 0; text-align: left;
   border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--ink); text-decoration: none;
 }
-.link-list > a:hover, .link-list > button:hover { color: var(--ink); }
-.link-list > :hover .link-title { text-decoration: underline; text-underline-offset: 3px; }
+.link-list > a:hover, .link-list > button:hover, .link-list > li > a:hover { color: var(--ink); }
+.link-list > :hover .link-title, .link-list > li > a:hover .link-title { text-decoration: underline; text-underline-offset: 3px; }
 .link-list .icon { width: 28px; height: 28px; color: var(--accent); }
 .link-list .chev { width: 20px; height: 20px; flex: none; color: var(--ink); }
 .link-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
