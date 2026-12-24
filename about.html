@@ -779,6 +779,8 @@
       background: rgba(255, 255, 255, 0.15);
     }
   </style>
+  <link rel="stylesheet" href="CSS/public-mobile.css">
+  <meta name="theme-color" content="#04192e">
 </head>
 <body>
   <!-- background grid -->
@@ -923,4 +925,25 @@
       <div class="footer-logo">
         <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" width="40">
       </div>
-      <div class="footer-nav
+      <div class="footer-nav">
+        <a href="index.html" class="footer-link">Home</a>
+        <a href="about.html" class="footer-link">About</a>
+        <a href="login.html" class="footer-link">Login</a>
+      </div>
+      <p class="copyright">SCIENTAX &copy; 2025 | All Rights Reserved</p>
+    </div>
+  </footer>
+
+  <script>
+    // aboutMenu: open/close the phone menu
+    (function () {
+      var btn = document.querySelector('.menu-button');
+      var menu = document.querySelector('.nav-menu');
+      if (!btn || !menu) return;
+      btn.setAttribute('aria-label', 'Menu');
+      btn.addEventListener('click', function (e) { e.stopPropagation(); menu.classList.toggle('active'); });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.nav-menu')) menu.classList.remove('active'); });
+    })();
+  </script>
+</body>
+</html>

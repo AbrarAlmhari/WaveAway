@@ -329,3 +329,20 @@
       font-size: 0.9rem;
     }
   }
+/* Fit any screen height: the card scrolls inside the dimmed overlay */
+.stress-test-modal { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.stress-test-content {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+.stress-test-results h3 { color: #0b3a5b; text-align: center; }
+#stress-score { color: #0088cc; }
+@media (max-width: 480px) {
+  .stress-test-content { width: 100%; max-width: 100%; padding: 1.25rem 1.1rem; }
+  .stress-test-header h2 { font-size: 1.35rem; }
+  .answer-option { min-height: 44px; }
+  .stress-test-actions { justify-content: space-between; }
+}
