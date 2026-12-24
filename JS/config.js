@@ -7,8 +7,5 @@
 //
 // This file is public. Never put an API key here: the key lives only in the Worker.
 window.WAVEAWAY_CONFIG = {
-  chatApiUrl: '',
-};
-window.WAVEAWAY_CONFIG = {
   chatApiUrl: 'https://waveaway-chat.abyr47945.workers.dev',
 };
