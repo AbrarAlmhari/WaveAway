@@ -1,0 +1,35 @@
+/* WaveAway design tokens. Light is the default; dark overrides it. */
+:root {
+  --bg: #FFFFFF;            /* page */
+  --panel: #E6F2FB;         /* sidebar, cards, inputs on colour, quiet sections */
+  --card: #FFFFFF;          /* input fields, stress check answers */
+  --ink: #0B2545;           /* headings and text */
+  --ink-soft: #47607D;      /* secondary text, placeholders */
+  --accent: #1B69AE;        /* buttons, links, active items, lines */
+  --on-accent: #FFFFFF;
+  --border: #C9DDED;        /* dividers */
+  --field-border: #6F8BA6;  /* inputs, outline buttons */
+  --band: #1B69AE;          /* quote band */
+  --deep: #0B2545;          /* footer, breathing stage, game, login panel */
+  --line: #8CC4EA;          /* large decorative line; never text on white */
+
+  --font-heading: "Urbanist", sans-serif;            /* 600 */
+  --font-body: "Figtree", sans-serif;                /* 400, 500, 600 */
+  --font-arabic: "IBM Plex Sans Arabic", sans-serif; /* Arabic interface text */
+  --font-quran: "Amiri Quran", serif;                /* Quran text only */
+}
+
+[data-theme="dark"] {
+  --bg: #0B2545;
+  --panel: #12335F;
+  --card: #0B2545;
+  --ink: #FFFFFF;
+  --ink-soft: #C3DDF0;
+  --accent: #8CC4EA;
+  --on-accent: #0B2545;
+  --border: #2C4E7C;
+  --field-border: #7FA3C7;
+  --band: #12335F;
+  --deep: #12335F;
+  --line: #8CC4EA;
+}
