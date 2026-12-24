@@ -1,158 +1,96 @@
-// Avatar Selection Functionality
-function initializeAvatarFunctionality() {
-  if (window.__avatarReady) return;
-  window.__avatarReady = true;
-  
-  // Get DOM elements
-  const avatarButton = document.getElementById('avatar-button');
-  const avatarModal = document.getElementById('avatar-modal');
-  const avatarDoneBtn = document.getElementById('avatar-done');
-  const avatarCancelBtn = document.getElementById('avatar-cancel');
-  const avatarOptions = document.querySelectorAll('.avatar-option');
-  const currentAvatar = document.getElementById('current-avatar');
-  
-  // Check if essential elements exist
-  if (!avatarButton || !avatarModal || !currentAvatar) {
-    console.error('Avatar elements not found. Make sure the avatar HTML is included in your page.');
-    return;
-  }
-  
-  let avatarToast = document.querySelector('.avatar-toast');
-  if (!avatarToast) {
-    avatarToast = document.createElement('div');
-    avatarToast.className = 'avatar-toast';
-    avatarToast.textContent = 'Avatar updated successfully!';
-    document.body.appendChild(avatarToast);
-  }
-  
-  // Function to show toast notification
-  function showToast(message, duration = 3000) {
-    avatarToast.textContent = message;
-    avatarToast.classList.add('show');
-    
-    setTimeout(() => {
-      avatarToast.classList.remove('show');
-    }, duration);
-  }
-  
-  // Load saved avatar
-  const savedAvatar = localStorage.getItem('selectedAvatar');
-  if (savedAvatar) {
-    const savedAvatarElement = document.querySelector(`.avatar-option[data-avatar="${savedAvatar}"]`);
-    if (savedAvatarElement) {
-      const avatarSrc = savedAvatarElement.querySelector('img').src;
-      currentAvatar.src = avatarSrc;
-      console.log('Loaded saved avatar:', savedAvatar);
-    }
-  }
-  
-  // If an avatar image ever fails to load, fall back to the default one
-  currentAvatar.addEventListener('error', function() {
-    if (!currentAvatar.src.endsWith('default-avatar.svg')) {
-      currentAvatar.src = 'assets/Pictures/default-avatar.svg';
-    }
-  });
+// Avatars: saved as "selectedAvatar" (avatar1 ... avatar9), shown wherever
+// an <img data-avatar-img> appears (sidebar, top bar, settings).
+(function () {
+  const KEY = 'selectedAvatar';
+  const FALLBACK = 'assets/Pictures/default-avatar.svg';
+  const AVATARS = [
+    { id: 'avatar1', label: 'Two fish' },
+    { id: 'avatar2', label: 'White cat' },
+    { id: 'avatar3', label: 'Parrot' },
+    { id: 'avatar4', label: 'Woman in a navy hijab' },
+    { id: 'avatar5', label: 'Woman with dark hair' },
+    { id: 'avatar6', label: 'Woman in a purple hijab' },
+    { id: 'avatar7', label: 'Man in a red shemagh, light background' },
+    { id: 'avatar8', label: 'Man in a red shemagh, orange background' },
+    { id: 'avatar9', label: 'Man in a red shemagh, green background' },
+  ];
+  const srcFor = (id) => `assets/Pictures/${id}.jpg`;
+  const isValid = (id) => AVATARS.some((a) => a.id === id);
 
-  // Lets onboarding set the avatar by id (e.g. "avatar3")
-  window.WaveAway = Object.assign(window.WaveAway || {}, {
-    setAvatar: function(avatarId) {
-      localStorage.setItem('selectedAvatar', avatarId);
-      currentAvatar.src = `assets/Pictures/${avatarId}.jpg`;
-    }
-  });
+  function current() {
+    const id = localStorage.getItem(KEY);
+    return isValid(id) ? id : null;
+  }
 
-  //to open modal when avatar button is clicked
-  avatarButton.addEventListener('click', function() {
-    console.log('Avatar button clicked');
-    
-    //to clear any previous selections
-    avatarOptions.forEach(option => option.classList.remove('selected'));
-    
-    //Select the current avatar in the grid
-    const currentSrc = currentAvatar.src;
-    let foundMatch = false;
-    
-    avatarOptions.forEach(option => {
-      const optionSrc = option.querySelector('img').src;
-      if (currentSrc.includes(optionSrc) || optionSrc.includes(currentSrc)) {
-        option.classList.add('selected');
-        foundMatch = true;
-      }
+  function paint() {
+    const id = current();
+    document.querySelectorAll('img[data-avatar-img]').forEach((img) => {
+      const src = id ? srcFor(id) : FALLBACK;
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
     });
-    
-    //if no match was found, it will select first avatar as default
-    if (!foundMatch && avatarOptions.length > 0) {
-      avatarOptions[0].classList.add('selected');
-    }
-    
-    //to show the modal
-    avatarModal.classList.add('show');
-  });
-  
-  //to select avatar when clicked
-  avatarOptions.forEach(option => {
-    option.addEventListener('click', function() {
-      console.log('Avatar option clicked:', this.dataset.avatar);
-      
-      // Remove selected class from all options
-      avatarOptions.forEach(o => o.classList.remove('selected'));
-      
-      // Add selected class to clicked option
-      this.classList.add('selected');
-    });
-  });
-  
-  // Save selected avatar and close modal
-  avatarDoneBtn.addEventListener('click', function() {
-    console.log('Avatar done button clicked');
-    const selectedOption = document.querySelector('.avatar-option.selected');
-    
-    if (selectedOption) {
-      const avatarId = selectedOption.dataset.avatar;
-      const previousAvatar = currentAvatar.src;
-      const newAvatar = selectedOption.querySelector('img').src;
-      
-      console.log('Saving avatar:', { avatarId, newAvatar });
-      
-      // Save selection
-      localStorage.setItem('selectedAvatar', avatarId);
-      
-      // Update the avatar image with the selected one
-      currentAvatar.src = newAvatar;
-      
-      // Show confirmation toast if avatar was changed
-      if (!previousAvatar.includes(newAvatar) && !newAvatar.includes(previousAvatar)) {
-        showToast('Avatar updated successfully!');
-      }
-    }
-    
-    // Close modal
-    avatarModal.classList.remove('show');
-  });
-  
-  // Cancel button closes modal without saving
-  avatarCancelBtn.addEventListener('click', function() {
-    console.log('Avatar cancel button clicked');
-    avatarModal.classList.remove('show');
-  });
-  
-  // Close modal when clicking outside
-  avatarModal.addEventListener('click', function(event) {
-    if (event.target === avatarModal) {
-      avatarModal.classList.remove('show');
-    }
-  });
-  
-  document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && avatarModal.classList.contains('show')) {
-      avatarModal.classList.remove('show');
-    }
-  });
-  
-  console.log('Avatar functionality initialized successfully');
-}
+  }
 
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('DOM loaded - initializing avatar');
-  initializeAvatarFunctionality();
-});
+  function setAvatar(id) {
+    if (!isValid(id)) return;
+    localStorage.setItem(KEY, id);
+    paint();
+  }
+
+  // A grid of round buttons; used by the dialog here and by the welcome step
+  function buildGrid(container, selected, onPick) {
+    container.innerHTML = '';
+    AVATARS.forEach((a) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'avatar-choice';
+      btn.dataset.avatar = a.id;
+      btn.setAttribute('aria-label', a.label);
+      btn.setAttribute('aria-pressed', a.id === selected ? 'true' : 'false');
+      const img = document.createElement('img');
+      img.src = srcFor(a.id);
+      img.alt = '';
+      img.loading = 'lazy';
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.avatar-choice').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        onPick(a.id);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // A missing picture falls back to the default one
+    document.querySelectorAll('img[data-avatar-img]').forEach((img) => {
+      img.addEventListener('error', () => { if (!img.src.endsWith('default-avatar.svg')) img.src = FALLBACK; });
+    });
+    paint();
+
+    const dialog = document.getElementById('avatar-dialog');
+    const grid = dialog && dialog.querySelector('[data-avatar-grid]');
+    if (!dialog || !grid) return;
+    let picked = null;
+
+    function open() {
+      picked = current() || AVATARS[0].id;
+      buildGrid(grid, picked, (id) => { picked = id; });
+      dialog.showModal();
+      const sel = grid.querySelector('[aria-pressed="true"]');
+      if (sel) sel.focus();
+    }
+
+    document.getElementById('avatar-cancel').addEventListener('click', () => dialog.close());
+    document.getElementById('avatar-done').addEventListener('click', () => {
+      const changed = picked && picked !== current();
+      if (picked) setAvatar(picked);
+      dialog.close();
+      if (changed && window.WaveAway.showToast) window.WaveAway.showToast('Avatar updated');
+    });
+    // Click on the dimmed backdrop closes it
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+    window.WaveAway.openAvatarPicker = open;
+  });
+
+  window.WaveAway = Object.assign(window.WaveAway || {}, { setAvatar, buildAvatarGrid: buildGrid, avatarList: AVATARS });
+})();

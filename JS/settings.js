@@ -1,16 +1,17 @@
-// Settings panel: name, birthday (English month/day/year pickers), age, theme.
-// Saved in localStorage under "waveaway-settings".
+// Settings page: name, birthday (English month/day/year pickers), automatic age, theme.
+// Saved in localStorage under "waveaway-settings" as
+// { userName, userAge, userBirthday (YYYY-MM-DD), darkMode }.
 (function () {
   const STORAGE_KEY = 'waveaway-settings';
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];
+  const DEFAULTS = { userName: '', userAge: '', userBirthday: '', darkMode: false };
 
   function readSettings() {
     try {
-      return Object.assign({ userName: '', userAge: '', userBirthday: '', darkMode: true },
-        JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+      return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
     } catch (e) {
-      return { userName: '', userAge: '', userBirthday: '', darkMode: true };
+      return Object.assign({}, DEFAULTS);
     }
   }
 
@@ -21,39 +22,33 @@
   }
 
   function applyTheme(darkMode) {
-    document.body.classList.toggle('light-mode', !darkMode);
-    document.documentElement.classList.toggle('light-mode-pending', !darkMode);
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', darkMode ? '#12335F' : '#E6F2FB');
   }
 
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
+  // The saved name shows in the sidebar and in the mood page greeting
   function updateWelcomeBanner(userName) {
-    const banner = document.getElementById('welcome-banner');
-    if (!banner) return;
-    banner.innerHTML = userName
-      ? `Welcome, <span class="user-name">${escapeHtml(userName)}</span>! Let's WaveAway your stress.`
-      : "Welcome! Let's WaveAway your stress.";
+    const name = (userName || '').trim();
+    document.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = name || 'You'; });
+    const greeting = document.getElementById('mood-welcome');
+    if (greeting) {
+      greeting.textContent = name ? `Welcome, ${name}. Let’s WaveAway your stress.` : 'Welcome. Let’s WaveAway your stress.';
+    }
   }
 
+  let toastTimer = null;
   function showToast(message) {
-    const toast = document.createElement('div');
-    toast.className = 'settings-toast';
-    toast.setAttribute('role', 'status');
+    const toast = document.getElementById('toast');
+    if (!toast) return;
     toast.textContent = message;
-    document.body.appendChild(toast);
-    requestAnimationFrame(() => toast.classList.add('show'));
-    setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 300);
-    }, 2200);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
   }
 
   function ageFromBirthday(iso) {
-    const [y, m, d] = iso.split('-').map(Number);
+    const [y, m, d] = (iso || '').split('-').map(Number);
     if (!y || !m || !d) return '';
     const today = new Date();
     let age = today.getFullYear() - y;
@@ -62,20 +57,20 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const panel = document.getElementById('settings-panel');
-    const openBtn = document.getElementById('settings-btn');
-    const closeBtn = document.getElementById('settings-close');
+    const view = document.getElementById('settings');
+    const form = document.getElementById('settings-form');
+    if (!view || !form) return;
     const hint = document.getElementById('settings-hint');
     const nameInput = document.getElementById('user-name');
-    const ageInput = document.getElementById('user-age');
     const monthSel = document.getElementById('birthday-month');
     const daySel = document.getElementById('birthday-day');
     const yearSel = document.getElementById('birthday-year');
-    const themeToggle = document.getElementById('theme-toggle');
-    const saveBtn = document.getElementById('save-settings');
-    if (!panel || !openBtn) return;
+    const ageLine = document.getElementById('settings-age');
+    const themeButtons = view.querySelectorAll('[data-theme-choice]');
+    let isOpen = false;
+    let previewDark = false;
 
-    // Fill the birthday dropdowns (always English, independent of the browser language)
+    // Birthday dropdowns (always English, independent of the browser language)
     MONTHS.forEach((name, i) => monthSel.add(new Option(name, String(i + 1))));
     const thisYear = new Date().getFullYear();
     for (let y = thisYear; y >= thisYear - 100; y--) yearSel.add(new Option(String(y), String(y)));
@@ -96,107 +91,123 @@
       return `${yearSel.value}-${pad(monthSel.value)}-${pad(daySel.value)}`;
     }
 
-    function onBirthdayChange() {
-      refreshDays();
-      const iso = birthdayValue();
-      if (iso) ageInput.value = ageFromBirthday(iso);
+    function currentAge() {
+      return ageFromBirthday(birthdayValue()) || (birthdayValue() ? '' : readSettings().userAge || '');
     }
-    [monthSel, daySel, yearSel].forEach((sel) => sel.addEventListener('change', onBirthdayChange));
 
-    // Age: English digits only (a number input would show Arabic digits on Arabic browsers)
-    ageInput.addEventListener('input', () => {
-      const western = ageInput.value.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-      ageInput.value = western.replace(/\D/g, '').slice(0, 3);
+    function showAge() {
+      const age = currentAge();
+      ageLine.textContent = age
+        ? `Your age: ${age}. It is filled in from your birthday.`
+        : 'Your age is filled in from your birthday.';
+    }
+
+    [monthSel, daySel, yearSel].forEach((sel) => sel.addEventListener('change', () => { refreshDays(); showAge(); }));
+
+    function setThemeChoice(dark) {
+      previewDark = dark;
+      themeButtons.forEach((btn) => {
+        const on = (btn.dataset.themeChoice === 'dark') === dark;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+    }
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setThemeChoice(btn.dataset.themeChoice === 'dark');
+        applyTheme(previewDark); // preview; kept only after Save
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const other = [...themeButtons].find((b) => b !== btn);
+        other.focus();
+        other.click();
+      });
     });
 
     function loadIntoForm() {
       const s = readSettings();
       nameInput.value = s.userName || '';
-      ageInput.value = s.userAge || '';
-      themeToggle.checked = s.darkMode !== false;
       const [y, m, d] = (s.userBirthday || '').split('-');
       yearSel.value = y || '';
       monthSel.value = m ? String(Number(m)) : '';
       refreshDays();
       daySel.value = d ? String(Number(d)) : '';
-      applyTheme(s.darkMode !== false);
-      updateWelcomeBanner(s.userName);
+      setThemeChoice(s.darkMode === true);
+      showAge();
     }
 
     function open(options) {
-      loadIntoForm();
       hint.hidden = !(options && options.hint);
-      panel.classList.add('active');
-      openBtn.setAttribute('aria-expanded', 'true');
+      if (window.WaveAway.currentView && window.WaveAway.currentView() !== 'settings') {
+        window.WaveAway.switchTab('settings'); // fires tabShown, which calls enter()
+      } else {
+        enter();
+      }
+    }
+
+    function enter() {
+      if (isOpen) return;
+      isOpen = true;
+      loadIntoForm();
     }
 
     function close() {
-      if (!panel.classList.contains('active')) return;
-      panel.classList.remove('active');
-      openBtn.setAttribute('aria-expanded', 'false');
-      // Undo an unsaved theme preview
-      applyTheme(readSettings().darkMode !== false);
+      if (!isOpen) return;
+      isOpen = false;
+      hint.hidden = true;
+      applyTheme(readSettings().darkMode === true); // undo an unsaved theme preview
       document.dispatchEvent(new CustomEvent('settingsClosed'));
     }
 
-    openBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      panel.classList.contains('active') ? close() : open();
-    });
-    closeBtn.addEventListener('click', close);
-
-    document.addEventListener('click', (e) => {
-      if (panel.classList.contains('active') && !panel.contains(e.target) && !openBtn.contains(e.target)
-          && !e.target.closest('.avatar-modal, .wa-tour, .stress-test-modal')) {
-        close();
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && panel.classList.contains('active')) close();
+    document.addEventListener('tabShown', (e) => {
+      if (e.detail.id === 'settings') enter();
+      else close();
     });
 
-    // Preview the theme while the panel is open
-    themeToggle.addEventListener('change', () => applyTheme(themeToggle.checked));
-
-    saveBtn.addEventListener('click', () => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const birthday = birthdayValue();
       const s = writeSettings({
         userName: nameInput.value.trim(),
-        userAge: ageInput.value.trim(),
-        userBirthday: birthdayValue(),
-        darkMode: themeToggle.checked,
+        userAge: birthday ? ageFromBirthday(birthday) : readSettings().userAge,
+        userBirthday: birthday,
+        darkMode: previewDark,
       });
       applyTheme(s.darkMode);
       updateWelcomeBanner(s.userName);
-      panel.classList.remove('active');
-      showToast('Settings saved!');
+      showToast('Settings saved');
+      isOpen = false;
+      hint.hidden = true;
       document.dispatchEvent(new CustomEvent('settingsClosed', { detail: { saved: true } }));
+      isOpen = true; // still on the page: later changes can be saved again
     });
 
-    // Shortcuts inside the panel
     document.getElementById('settings-change-avatar').addEventListener('click', () => {
-      document.getElementById('avatar-button').click();
-    });
-    document.getElementById('settings-restart-tour').addEventListener('click', () => {
-      panel.classList.remove('active');
-      window.WaveAway && window.WaveAway.startTour && window.WaveAway.startTour();
-    });
-    document.getElementById('settings-stress-test').addEventListener('click', () => {
-      panel.classList.remove('active');
-      window.retakeStressTest && window.retakeStressTest();
+      window.WaveAway.openAvatarPicker && window.WaveAway.openAvatarPicker();
     });
     document.getElementById('settings-logout').addEventListener('click', () => {
       localStorage.removeItem('waveawayLoggedIn');
     });
 
-    loadIntoForm();
+    updateWelcomeBanner(readSettings().userName);
+    document.addEventListener('componentLoaded', (e) => {
+      if (e.detail.id === 'mood-tracker') updateWelcomeBanner(readSettings().userName);
+    });
+    if (window.WaveAway.currentView && window.WaveAway.currentView() === 'settings') enter();
 
-    window.WaveAway = Object.assign(window.WaveAway || {}, {
+    Object.assign(window.WaveAway, {
       openSettings: open,
       closeSettings: close,
-      readSettings,
-      writeSettings,
-      updateWelcomeBanner,
-      showToast,
     });
+  });
+
+  window.WaveAway = Object.assign(window.WaveAway || {}, {
+    readSettings,
+    writeSettings,
+    applyTheme,
+    updateWelcomeBanner,
+    showToast,
   });
 })();

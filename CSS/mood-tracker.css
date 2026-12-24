@@ -1,232 +1,68 @@
+/* Mood tracker page: mood picker, rotating quote band, history. */
 
-.mood-tracker {
-  text-align: center;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 15px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+.mood-form { display: flex; flex-direction: column; gap: 32px; }
+.mood-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.mood-btn {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 22px 14px 16px; border-radius: 18px; border: 2px solid transparent;
+  background: var(--panel); color: var(--ink); font: 600 17px var(--font-body);
+  transition: border-color .15s, transform .15s;
 }
+.mood-btn .line-art { max-width: 120px; aspect-ratio: 200 / 80; color: var(--accent); }
+.mood-btn:hover { border-color: var(--border); }
+.mood-btn[aria-pressed="true"] { border-color: var(--accent); }
+.mood-save-row { display: flex; gap: 12px; }
+.mood-save-row .field { flex: 1; min-width: 0; }
 
-.emoji-container {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin: 1.5rem 0;
+/* Quote band: full width of the page area */
+.quote-band {
+  position: relative; overflow: hidden; display: flex; align-items: center;
+  height: 190px; margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x);
+  background: var(--band); color: var(--line);
 }
-
-.emoji-btn {
-  font-size: 2rem;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
+.quote-wave--pc { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.quote-wave--phone { display: none; }
+.quote-text {
+  position: relative; max-width: 480px; color: var(--on-hero);
+  font: 600 30px/1.25 var(--font-heading); transition: opacity 1s ease, transform 1s ease;
 }
+.quote-text.fade-out { opacity: 0; transform: translateY(-4px); }
+.quote-text.fade-in { opacity: 1; transform: none; }
 
-.emoji-btn:hover {
-  transform: scale(1.1);
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.emoji-btn.active {
-  border: 3px solid #4ECDC4;
-  transform: scale(1.1);
-  background: rgba(78, 205, 196, 0.2);
-}
-
-.mood-description {
-  margin: 1.5rem 0;
-}
-
-#mood-word {
-  padding: 0.8rem 1rem;
-  border-radius: 25px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
-  color: white;
-  font-size: 1rem;
-  text-align: center;
-  width: 80%;
-  max-width: 300px;
-  margin-top: 0.5rem;
-}
-
-.save-btn {
-  display: inline-block;
-  padding: 0.8rem 2rem;
-  background: linear-gradient(135deg, #4ECDC4, #2CBBB0);
-  color: white;
-  border: none;
-  border-radius: 25px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 1rem;
-}
-
-.save-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
-}
-
-.section-divider {
-  margin: 2rem 0;
-  position: relative;
-}
-
-.section-divider hr {
-  border: none;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.1);
-  margin: 0 auto;
-}
-
-.view-history-btn {
-  position: relative;
-  top: -12px;
-  background: rgba(30, 30, 40, 0.95);
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 0.6rem 1.2rem;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 0.9rem;
-}
-
-.view-history-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-}
-
-/* Confirmation Message */
-.confirmation-message {
-  position: fixed;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(78, 205, 196, 0.8);
-  color: white;
-  padding: 1rem 2rem;
-  border-radius: 8px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1000;
-}
-
-/* Mood History Section */
-.mood-history-section {
-  margin-top: 2rem;
-  padding: 1.5rem;
-  background: rgba(30, 30, 40, 0.5);
-  border-radius: 15px;
-  max-height: 500px;
-  overflow-y: auto;
-  transition: all 0.3s ease;
-}
-
-.mood-history-section.hidden {
-  display: none;
-}
-
-.history-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 1rem 0;
-}
-
-.filter-btn {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: none;
-  border-radius: 20px;
-  padding: 0.5rem 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 0.8rem;
-}
-
-.filter-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.filter-btn.active {
-  background: rgba(78, 205, 196, 0.6);
-}
-
-.mood-entries {
-  text-align: left;
-  margin-top: 1rem;
-}
-
-.mood-entry {
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  padding: 0.8rem;
-  margin-bottom: 0.8rem;
-  position: relative;
-}
-
-.mood-emoji {
-  font-size: 1.8rem;
-  margin-right: 1rem;
-  min-width: 40px;
-  text-align: center;
-}
-
-.mood-details {
-  flex: 1;
-}
-
-.mood-word {
-  font-weight: bold;
-  font-size: 1.1rem;
-  margin-bottom: 0.2rem;
-}
-
-.mood-date {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.8rem;
-}
-
+/* History */
+.mood-history { display: flex; flex-direction: column; gap: 18px; }
+.mood-entries { margin: 0; padding: 0; list-style: none; }
+.mood-entry { display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.mood-entry-line { flex: none; width: 96px; color: var(--accent); }
+.mood-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mood-entry-name { font-size: 17px; font-weight: 600; }
+.mood-entry-word { font-size: 16px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.mood-entry-date { font-size: 16px; color: var(--ink-soft); text-align: right; }
 .delete-mood-btn {
-  position: absolute;
-  right: 0.8rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  color: rgba(255, 0, 0, 0.6);
-  border: none;
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 0.3rem;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink-soft);
 }
+.delete-mood-btn:hover { background: var(--panel); color: var(--ink); }
+.delete-mood-btn .icon { width: 20px; height: 20px; }
+.empty-state { padding: 20px 0; font-size: 17px; color: var(--ink-soft); }
 
-.delete-mood-btn:hover {
-  background: rgba(255, 0, 0, 0.2);
-  color: rgba(255, 0, 0, 0.8);
+@media (max-width: 1100px) and (min-width: 900px) {
+  .mood-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
-.no-entries-message {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.6);
-  padding: 2rem 0;
-  font-style: italic;
+@media (max-width: 899px) {
+  .mood-form { gap: 20px; }
+  .mood-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mood-btn { padding: 14px 10px 12px; gap: 8px; font-size: 16px; }
+  .mood-save-row { flex-wrap: wrap; }
+  .mood-save-row .field { flex-basis: 100%; }
+  .mood-save-row .btn { flex: 1 1 100%; }
+  .quote-band { display: block; height: auto; padding-top: 26px; }
+  .quote-wave--pc { display: none; }
+  .quote-wave--phone { display: block; width: calc(100% + 2 * var(--pad-x)); max-width: none; height: 90px; margin: 10px calc(-1 * var(--pad-x)) 0; }
+  .quote-text { font-size: 24px; max-width: none; }
+  .mood-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; grid-template-areas: "line text del" "line date del"; column-gap: 14px; }
+  .mood-entry-line { grid-area: line; width: 64px; }
+  .mood-entry-text { grid-area: text; gap: 0; }
+  .mood-entry-date { grid-area: date; text-align: left; font-size: 15px; }
+  .delete-mood-btn { grid-area: del; }
 }

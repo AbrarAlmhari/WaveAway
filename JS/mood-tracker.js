@@ -1,250 +1,175 @@
-// Initialize the mood tracker
-function initializeMoodTracker() {
-  console.log('Mood Tracker initialized');
-  
-  // Setup emoji button listeners
-  setupEmojiButtons();
-  
-  // Setup save button listener
-  const saveBtn = document.querySelector('#mood-tracker .save-btn');
-  if (saveBtn) {
-    saveBtn.addEventListener('click', saveMood);
-  }
-  
-  // Setup view history button
-  const viewHistoryBtn = document.getElementById('view-history-btn');
-  if (viewHistoryBtn) {
-    viewHistoryBtn.addEventListener('click', toggleMoodHistory);
-  }
-  
-  // Setup history filters
-  setupHistoryFilters();
-}
-
-// Set up the emoji buttons
-function setupEmojiButtons() {
-  const emojiButtons = document.querySelectorAll('.emoji-btn');
-  
-  emojiButtons.forEach(btn => {
-    btn.addEventListener('click', function() {
-      // Remove active class from all buttons
-      emojiButtons.forEach(b => b.classList.remove('active'));
-      
-      // Add active class to clicked button
-      this.classList.add('active');
-    });
-  });
-}
-
-// Save the current mood
-function saveMood() {
-  // Get the selected mood
-  const selectedEmoji = document.querySelector('.emoji-btn.active');
-  
-  if (!selectedEmoji) {
-    (window.WaveAway && window.WaveAway.showToast ? window.WaveAway.showToast('Please select a mood emoji first!') : alert('Please select a mood emoji first!'));
-    return;
-  }
-  
-  const mood = selectedEmoji.getAttribute('data-mood');
-  const moodWord = document.getElementById('mood-word').value.trim() || mood;
-  
-  // Create mood entry object
-  const moodEntry = {
-    mood: mood,
-    word: moodWord,
-    date: new Date().toISOString()
+// Mood tracker. Entries are saved in localStorage "moods" as
+// [{ mood: 'happy', word: 'Peaceful', date: ISO string }, ...].
+// Older entries may hold an emoji instead of a mood name: they are read as the matching mood.
+(function () {
+  const MOODS = ['happy', 'sad', 'angry', 'anxious', 'calm', 'excited'];
+  const EMOJI_TO_MOOD = {
+    '😊': 'happy', '😀': 'happy', '🙂': 'happy', '😄': 'happy', '😁': 'happy',
+    '😔': 'sad', '😢': 'sad', '😞': 'sad', '😭': 'sad', '☹️': 'sad', '🙁': 'sad',
+    '😠': 'angry', '😡': 'angry', '🤬': 'angry',
+    '😰': 'anxious', '😟': 'anxious', '😨': 'anxious', '😥': 'anxious', '😬': 'anxious',
+    '😌': 'calm', '😇': 'calm', '🧘': 'calm',
+    '🤩': 'excited', '😃': 'excited', '🥳': 'excited',
   };
-  
-  // Get existing moods from localStorage
-  const moods = JSON.parse(localStorage.getItem('moods') || '[]');
-  
-  // Add new mood to the array
-  moods.push(moodEntry);
-  
-  // Save back to localStorage
-  localStorage.setItem('moods', JSON.stringify(moods));
-  
-  // Reset the form
-  selectedEmoji.classList.remove('active');
-  document.getElementById('mood-word').value = '';
-  
-  // Show confirmation
-  showConfirmation('Mood saved successfully!');
-  
-  // If history section is visible, update it
-  const historySection = document.getElementById('mood-history-section');
-  if (historySection && !historySection.classList.contains('hidden')) {
-    loadMoodHistory();
-  }
-}
+  const label = (m) => m.charAt(0).toUpperCase() + m.slice(1);
 
-// Show a temporary confirmation message
-function showConfirmation(message) {
-  // Check if there's already a confirmation message
-  let confirmationEl = document.querySelector('.confirmation-message');
-  
-  if (!confirmationEl) {
-    // Create confirmation element
-    confirmationEl = document.createElement('div');
-    confirmationEl.classList.add('confirmation-message');
-    document.querySelector('.mood-tracker').appendChild(confirmationEl);
-  }
-  
-  // Update message and show
-  confirmationEl.textContent = message;
-  confirmationEl.style.opacity = '1';
-  
-  // Hide after 3 seconds
-  setTimeout(() => {
-    confirmationEl.style.opacity = '0';
-  }, 3000);
-}
+  let filter = 'all';
 
-// Toggle mood history section
-function toggleMoodHistory() {
-  const historySection = document.getElementById('mood-history-section');
-  
-  if (historySection) {
-    historySection.classList.toggle('hidden');
-    
-    // Load entries if section is now visible
-    if (!historySection.classList.contains('hidden')) {
-      loadMoodHistory();
-      
-      // Scroll to history section
-      historySection.scrollIntoView({ behavior: 'smooth' });
-    }
-    
-    // Update button text
-    const viewHistoryBtn = document.getElementById('view-history-btn');
-    if (viewHistoryBtn) {
-      viewHistoryBtn.textContent = historySection.classList.contains('hidden') 
-        ? 'Show Mood History' 
-        : 'Hide Mood History';
+  function readMoods() {
+    try {
+      const list = JSON.parse(localStorage.getItem('moods') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
     }
   }
-}
 
-// Setup history filters
-function setupHistoryFilters() {
-  const filterButtons = document.querySelectorAll('.filter-btn');
-  
-  filterButtons.forEach(btn => {
-    btn.addEventListener('click', function() {
-      // Update active class
-      filterButtons.forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
-      
-      // Apply filter
-      const filter = this.dataset.filter;
-      loadMoodHistory(filter);
+  // Works for 'happy', 'Happy', '😊' and entries with a separate emoji field
+  function moodOf(entry) {
+    const raw = String((entry && (entry.mood || entry.emoji)) || '').trim();
+    const lower = raw.toLowerCase();
+    if (MOODS.includes(lower)) return lower;
+    if (EMOJI_TO_MOOD[raw]) return EMOJI_TO_MOOD[raw];
+    const stripped = raw.replace(/\uFE0F/g, '');
+    for (const [emoji, mood] of Object.entries(EMOJI_TO_MOOD)) {
+      if (emoji.replace(/\uFE0F/g, '') === stripped) return mood;
+    }
+    return null;
+  }
+
+  function toast(message) {
+    window.WaveAway && window.WaveAway.showToast && window.WaveAway.showToast(message);
+  }
+
+  function formatDate(date) {
+    if (isNaN(date)) return '';
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    if (date.toDateString() === today.toDateString()) return `Today at ${time}`;
+    if (date.toDateString() === yesterday.toDateString()) return `Yesterday at ${time}`;
+    return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${time}`;
+  }
+
+  function svgUse(id, cls) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', `assets/icons.svg#${id}`);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function render() {
+    const list = document.getElementById('mood-entries');
+    if (!list) return;
+    list.innerHTML = '';
+
+    // Keep each entry's position in the saved array so delete removes the right one
+    const all = readMoods().map((entry, index) => ({ entry, index, mood: moodOf(entry), date: new Date(entry.date) }));
+    all.sort((a, b) => (b.date - a.date) || (b.index - a.index));
+    const shown = filter === 'all' ? all : all.filter((x) => x.mood === filter);
+
+    if (!shown.length) {
+      const empty = document.createElement('li');
+      empty.className = 'empty-state';
+      empty.textContent = all.length ? `No ${filter} mood entries found.` : 'No mood entries yet. Start tracking your mood!';
+      list.appendChild(empty);
+      return;
+    }
+
+    shown.forEach(({ entry, index, mood, date }) => {
+      const name = mood ? label(mood) : (String(entry.mood || '').trim() || 'Mood');
+      const when = formatDate(date);
+      const li = document.createElement('li');
+      li.className = 'mood-entry';
+      li.dataset.mood = mood || '';
+
+      li.appendChild(svgUse(`m-${mood || 'calm'}`, 'line-art mood-entry-line'));
+      const text = document.createElement('span');
+      text.className = 'mood-entry-text';
+      const n = document.createElement('span');
+      n.className = 'mood-entry-name';
+      n.textContent = name;
+      const w = document.createElement('span');
+      w.className = 'mood-entry-word';
+      w.textContent = entry.word || name;
+      text.append(n, w);
+      const d = document.createElement('span');
+      d.className = 'mood-entry-date';
+      d.textContent = when;
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'delete-mood-btn';
+      del.setAttribute('aria-label', `Delete ${name} entry${when ? `, ${when}` : ''}`);
+      del.appendChild(svgUse('i-trash', 'icon'));
+      del.addEventListener('click', () => deleteEntry(index, entry));
+
+      li.append(text, d, del);
+      list.appendChild(li);
     });
-  });
-}
+  }
 
-// Load mood history
-function loadMoodHistory(filter = 'all') {
-  const moodEntries = document.getElementById('mood-entries');
-  if (!moodEntries) return;
-  
-  const moods = JSON.parse(localStorage.getItem('moods') || '[]');
-  
-  // Clear existing entries
-  moodEntries.innerHTML = '';
-  
-  // If no moods, show message
-  if (moods.length === 0) {
-    moodEntries.innerHTML = '<div class="no-entries-message">No mood entries yet. Start tracking your mood!</div>';
-    return;
+  function deleteEntry(index, original) {
+    const moods = readMoods();
+    // Only delete if the entry at that position is still the same one
+    const same = moods[index] && moods[index].date === original.date && moods[index].word === original.word;
+    if (!same) return render();
+    moods.splice(index, 1);
+    localStorage.setItem('moods', JSON.stringify(moods));
+    render();
+    toast('Mood entry deleted');
   }
-  
-  // Sort moods by date (newest first)
-  moods.sort((a, b) => new Date(b.date) - new Date(a.date));
-  
-  // Filter moods if needed
-  const filteredMoods = filter === 'all' ? moods : moods.filter(mood => mood.mood === filter);
-  
-  if (filteredMoods.length === 0) {
-    moodEntries.innerHTML = `<div class="no-entries-message">No ${filter} mood entries found.</div>`;
-    return;
-  }
-  
-  // Map mood to emoji
-  const moodEmojis = {
-    'happy': '😊',
-    'sad': '😔',
-    'angry': '😠',
-    'anxious': '😰',
-    'calm': '😌',
-    'excited': '🤩'
-  };
-  
-  // Create HTML for each mood entry
-  filteredMoods.forEach((mood, index) => {
-    const entryDate = new Date(mood.date);
-    const formattedDate = formatDate(entryDate);
-    
-    const entryElement = document.createElement('div');
-    entryElement.classList.add('mood-entry');
-    entryElement.dataset.mood = mood.mood;
-    
-    entryElement.innerHTML = `
-      <div class="mood-emoji">${moodEmojis[mood.mood] || '😐'}</div>
-      <div class="mood-details">
-        <div class="mood-word">${mood.word}</div>
-        <div class="mood-date">${formattedDate}</div>
-      </div>
-      <button class="delete-mood-btn" data-index="${index}">×</button>
-    `;
-    
-    moodEntries.appendChild(entryElement);
-  });
-  
-  // Add event listeners to delete buttons
-  const deleteButtons = document.querySelectorAll('.delete-mood-btn');
-  deleteButtons.forEach(btn => {
-    btn.addEventListener('click', function() {
-      deleteMoodEntry(parseInt(this.dataset.index));
+
+  function initializeMoodTracker() {
+    const root = document.getElementById('mood-tracker');
+    if (!root) return;
+    const buttons = root.querySelectorAll('.mood-btn');
+    const word = document.getElementById('mood-word');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      });
     });
-  });
-}
 
-// Delete a mood entry
-function deleteMoodEntry(index) {
-  // Get moods array
-  const moods = JSON.parse(localStorage.getItem('moods') || '[]');
-  
-  // Remove the mood at the specified index
-  moods.splice(index, 1);
-  
-  // Save updated moods back to localStorage
-  localStorage.setItem('moods', JSON.stringify(moods));
-  
-  // Reload the history to reflect changes
-  const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
-  loadMoodHistory(activeFilter);
-  
-  // Show confirmation
-  showConfirmation('Mood entry deleted!');
-}
+    function save() {
+      const picked = root.querySelector('.mood-btn[aria-pressed="true"]');
+      if (!picked) {
+        toast('Please pick a mood first');
+        buttons[0].focus();
+        return;
+      }
+      const mood = picked.dataset.mood;
+      const moods = readMoods();
+      moods.push({ mood, word: word.value.trim() || mood, date: new Date().toISOString() });
+      localStorage.setItem('moods', JSON.stringify(moods));
+      picked.setAttribute('aria-pressed', 'false');
+      word.value = '';
+      toast('Mood saved');
+      render();
+    }
+    root.querySelector('.save-btn').addEventListener('click', save);
+    word.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
 
-// Format date in a human-readable way
-function formatDate(date) {
-  // Get today and yesterday dates for comparison
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  
-  // Format the date string based on how recent it is
-  if (date.toDateString() === today.toDateString()) {
-    return `Today at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
-  } else if (date.toDateString() === yesterday.toDateString()) {
-    return `Yesterday at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
-  } else {
-    return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+    root.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        root.querySelectorAll('.filter-btn').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        render();
+      });
+    });
+
+    // Saved in another tab of the browser: refresh the list
+    window.addEventListener('storage', (e) => { if (e.key === 'moods') render(); });
+
+    render();
+    window.initializeQuotes && window.initializeQuotes();
   }
-}
 
-// Called once by main.js when the Mood Tracker tab is first shown
-window.initializeMoodTracker = initializeMoodTracker;
+  window.initializeMoodTracker = initializeMoodTracker;
+})();

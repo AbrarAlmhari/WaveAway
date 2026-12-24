@@ -1,41 +1,46 @@
-<div class="mood-tracker">
-  <div class="mood-input-section">
-    <h2>How are you feeling today?</h2>
-    <div class="emoji-container">
-      <div class="emoji-btn" data-mood="happy">😊</div>
-      <div class="emoji-btn" data-mood="sad">😔</div>
-      <div class="emoji-btn" data-mood="angry">😠</div>
-      <div class="emoji-btn" data-mood="anxious">😰</div>
-      <div class="emoji-btn" data-mood="calm">😌</div>
-      <div class="emoji-btn" data-mood="excited">🤩</div>
-    </div>
-    <div class="mood-description">
-      <h3>Describe your mood in a word:</h3>
-      <input type="text" id="mood-word" placeholder="e.g., Peaceful, Stressed, Hopeful...">
-    </div>
-    <button class="save-btn">Save Mood</button>
+<div class="page-head">
+  <h1 class="page-title">How are you feeling today?</h1>
+  <p class="page-sub" id="mood-welcome">Welcome. Let’s WaveAway your stress.</p>
+</div>
+
+<div class="mood-form">
+  <div class="mood-grid" role="group" aria-label="Pick a mood">
+    <button type="button" class="mood-btn" data-mood="happy" aria-pressed="false"><svg class="line-art" aria-hidden="true"><use href="assets/icons.svg#m-happy"/></svg><span>Happy</span></button>
+    <button type="button" class="mood-btn" data-mood="sad" aria-pressed="false"><svg class="line-art" aria-hidden="true"><use href="assets/icons.svg#m-sad"/></svg><span>Sad</span></button>
+    <button type="button" class="mood-btn" data-mood="angry" aria-pressed="false"><svg class="line-art" aria-hidden="true"><use href="assets/icons.svg#m-angry"/></svg><span>Angry</span></button>
+    <button type="button" class="mood-btn" data-mood="anxious" aria-pressed="false"><svg class="line-art" aria-hidden="true"><use href="assets/icons.svg#m-anxious"/></svg><span>Anxious</span></button>
+    <button type="button" class="mood-btn" data-mood="calm" aria-pressed="false"><svg class="line-art" aria-hidden="true"><use href="assets/icons.svg#m-calm"/></svg><span>Calm</span></button>
+    <button type="button" class="mood-btn" data-mood="excited" aria-pressed="false"><svg class="line-art" aria-hidden="true"><use href="assets/icons.svg#m-excited"/></svg><span>Excited</span></button>
   </div>
-  
-  <div class="section-divider">
-    <hr>
-    <button id="view-history-btn" class="view-history-btn">Toggle Mood History</button>
-  </div>
-  
-  <!--History Section -->
-  <div id="mood-history-section" class="mood-history-section hidden">
-    <h2>Your Mood History</h2>
-    <div class="history-filters">
-      <button class="filter-btn active" data-filter="all">All Moods</button>
-      <button class="filter-btn" data-filter="happy">Happy</button>
-      <button class="filter-btn" data-filter="sad">Sad</button>
-      <button class="filter-btn" data-filter="angry">Angry</button>
-      <button class="filter-btn" data-filter="anxious">Anxious</button>
-      <button class="filter-btn" data-filter="calm">Calm</button>
-      <button class="filter-btn" data-filter="excited">Excited</button>
-    </div>
-    <div class="history-container">
-      <div id="mood-entries" class="mood-entries">
-      </div>
+  <div>
+    <label class="label" for="mood-word">Describe your mood in a word</label>
+    <div class="mood-save-row">
+      <input class="field" type="text" id="mood-word" maxlength="40" placeholder="Peaceful, stressed, hopeful…" autocomplete="off">
+      <button type="button" class="btn btn-primary save-btn">Save mood</button>
     </div>
   </div>
 </div>
+
+<div class="quote-band" id="quotes">
+  <svg class="quote-wave quote-wave--pc" aria-hidden="true" viewBox="0 0 1176 190" preserveAspectRatio="xMaxYMid slice">
+    <path d="M560 -30C610 -30 640 160 700 160S790 40 850 40S930 126 985 126C1035 126 1040 96 1090 96H1240" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <p class="quote-text" id="quote-text">Like waves in the ocean, feelings come and go. Let them pass naturally.</p>
+  <svg class="quote-wave quote-wave--phone" aria-hidden="true" viewBox="0 0 390 90" preserveAspectRatio="xMinYMid slice">
+    <path d="M-10 14C20 14 24 74 58 74S100 24 138 24S184 62 222 62C260 62 262 48 300 48H1400" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<section class="mood-history" aria-labelledby="mood-history-title">
+  <h2 class="section-title" id="mood-history-title">Your mood history</h2>
+  <div class="chips" role="group" aria-label="Filter by mood">
+    <button type="button" class="chip filter-btn" data-filter="all" aria-pressed="true">All moods</button>
+    <button type="button" class="chip filter-btn" data-filter="happy" aria-pressed="false">Happy</button>
+    <button type="button" class="chip filter-btn" data-filter="sad" aria-pressed="false">Sad</button>
+    <button type="button" class="chip filter-btn" data-filter="angry" aria-pressed="false">Angry</button>
+    <button type="button" class="chip filter-btn" data-filter="anxious" aria-pressed="false">Anxious</button>
+    <button type="button" class="chip filter-btn" data-filter="calm" aria-pressed="false">Calm</button>
+    <button type="button" class="chip filter-btn" data-filter="excited" aria-pressed="false">Excited</button>
+  </div>
+  <ul class="mood-entries" id="mood-entries"></ul>
+</section>
