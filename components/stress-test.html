@@ -1,0 +1,46 @@
+<!-- Stress Level Test Modal -->
+<div id="stress-test-modal" class="stress-test-modal">
+    <div class="stress-test-content">
+      <div class="stress-test-header">
+        <h2>WaveAway Stress Check</h2>
+        <p>Take a moment to assess your current stress levels</p>
+      </div>
+      
+      <div class="stress-test-progress">
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+        <div class="question-counter">Question <span id="current-question">1</span> of <span id="total-questions">10</span></div>
+      </div>
+      
+      <div id="stress-test-questions" class="stress-test-questions">
+        <!-- Questions will be loaded dynamically -->
+      </div>
+      
+      <div id="stress-test-results" class="stress-test-results">
+        <h3>Your Stress Level: <span id="stress-score">0</span></h3>
+        <div class="stress-meter">
+          <div class="stress-meter-fill"></div>
+        </div>
+        <div class="stress-category">
+          <h4 id="stress-category-title">Minimal Stress</h4>
+          <p id="stress-category-description"></p>
+        </div>
+        <div class="stress-affirmation">
+          <p id="affirmation-message"></p>
+        </div>
+        <div class="recommendations">
+          <h4>Recommended WaveAway Features:</h4>
+          <ul id="recommended-features"></ul>
+        </div>
+      </div>
+      
+      <div class="stress-test-actions">
+        <button id="stress-test-prev" class="stress-test-btn secondary" disabled>Previous</button>
+        <button id="stress-test-next" class="stress-test-btn primary">Next</button>
+        <button id="stress-test-skip" class="stress-test-btn tertiary">Skip Test</button>
+        <button id="stress-test-retake" class="stress-test-btn primary hidden">Retake Test</button>
+        <button id="stress-test-finish" class="stress-test-btn primary hidden">Continue to WaveAway</button>
+      </div>
+    </div>
+  </div>

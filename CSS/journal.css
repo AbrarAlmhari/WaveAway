@@ -1,0 +1,216 @@
+/* Journal Styles */
+.journal-container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.journal-tabs {
+  display: flex;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.journal-tab {
+  background: none;
+  border: none;
+  padding: 10px 20px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.journal-tab.active {
+  color: white;
+  border-bottom: 3px solid #4A90E2;
+}
+
+.journal-section {
+  display: none;
+}
+
+.journal-section.active {
+  display: block;
+}
+
+.journal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.journal-form input, .journal-form textarea {
+  padding: 1rem;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 1rem;
+}
+
+.journal-form textarea {
+  min-height: 300px;
+  resize: vertical;
+}
+
+.save-btn {
+  padding: 10px 20px;
+  background-color: #4A90E2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+  width: fit-content;
+  align-self: flex-end;
+}
+
+.save-btn:hover {
+  background-color: #357ABD;
+}
+
+/* History section */
+.journal-filter {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.journal-filter label {
+  margin-right: 10px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.journal-filter select {
+  padding: 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: none;
+}
+
+.entries-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.no-entries-message {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 20px 0;
+}
+
+.entry-date-group {
+  margin-bottom: 20px;
+}
+
+.entry-date-group h3 {
+  color: #4A90E2;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 5px;
+}
+
+.journal-entry {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+}
+
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.entry-title {
+  margin: 0;
+  font-size: 18px;
+  color: white;
+}
+
+.entry-time {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+.entry-content-preview {
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.view-full-entry {
+  background: none;
+  border: 1px solid #4A90E2;
+  color: #4A90E2;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-full-entry:hover {
+  background: rgba(74, 144, 226, 0.1);
+}
+
+/* Modal styles */
+.journal-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.journal-modal-content {
+  background: #1E1E2E;
+  border-radius: 10px;
+  width: 80%;
+  max-width: 700px;
+  max-height: 80vh;
+  padding: 25px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.close-modal {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 28px;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.close-modal:hover {
+  color: white;
+}
+
+.modal-title {
+  font-size: 24px;
+  margin-bottom: 5px;
+  color: white;
+}
+
+.modal-date {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 20px;
+}
+
+.modal-content {
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}

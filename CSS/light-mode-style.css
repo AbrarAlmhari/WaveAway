@@ -1,0 +1,56 @@
+
+body.light-mode {
+    background: linear-gradient(to bottom, #e0f7fa, #80deea);
+    color: #00363a;
+  }
+  
+  body.light-mode .tab-container {
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+  }
+  
+  body.light-mode .tabs {
+    background: rgba(0, 0, 0, 0.05);
+  }
+  
+  body.light-mode .tab-btn {
+    color: rgba(0, 0, 0, 0.7);
+  }
+  
+  body.light-mode .tab-btn.active {
+    color: #003366;
+    background: rgba(255, 255, 255, 0.5);
+  }
+  
+  body.light-mode h1,
+  body.light-mode h2,
+  body.light-mode h3 {
+    color: #003366;
+  }
+  
+  body.light-mode .emoji-btn,
+  body.light-mode .journal-form input,
+  body.light-mode .journal-form textarea,
+  body.light-mode .chat-input input,
+  body.light-mode .audio-item {
+    background: rgba(255, 255, 255, 0.5);
+    color: #003366;
+  }
+  
+  body.light-mode .emoji-btn:hover,
+  body.light-mode .emoji-btn.selected {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: #4ecdc4;
+  }
+  
+  body.light-mode .message {
+    color: #003366;
+  }
+  
+  body.light-mode .user-message {
+    background: rgba(78, 205, 196, 0.3);
+  }
+  
+  body.light-mode .bot-message {
+    background: rgba(255, 255, 255, 0.5);
+  }

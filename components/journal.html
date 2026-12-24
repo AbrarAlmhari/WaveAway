@@ -1,0 +1,29 @@
+<div class="journal-container">
+  <div class="journal-tabs">
+    <button class="journal-tab active" data-section="write">Write</button>
+    <button class="journal-tab" data-section="history">History</button>
+  </div>
+  
+  <div class="journal-section active" id="write-section">
+    <h2>Your Journal</h2>
+    <form class="journal-form">
+      <input type="text" placeholder="Title" id="journal-title">
+      <textarea id="journal-content" placeholder="Write your thoughts here..."></textarea>
+      <button type="submit" class="save-btn">Save Entry</button>
+    </form>
+  </div>
+  
+  <div class="journal-section" id="history-section">
+    <h2>Entry History</h2>
+    <div class="journal-filter">
+      <label for="sort-entries">Sort by:</label>
+      <select id="sort-entries">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+      </select>
+    </div>
+    <div class="entries-container" id="entries-list">
+      <p class="no-entries-message">No journal entries yet.</p>
+    </div>
+  </div>
+</div>

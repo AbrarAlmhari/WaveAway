@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - WaveAway</title>
+  <style>
+    
+    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
+    
+    body {
+      
+      background: linear-gradient(-45deg, #001f3f, #003366, #00509e, #0077b6);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+      font-family: 'Geist', 'SF Pro Text', 'SF Pro Icons', 'AOS Icons',
+        'Helvetica Neue', Helvetica, Arial, sans-serif, system-ui;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(5px);
+      animation: float 8s ease-in-out infinite;
+      z-index: -1;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+    
+   
+    .nav-header {
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(0, 15, 31, 0.8);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+    }
+    
+   
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+    
+    .logo-text {
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin: 0;
+      color: white;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    
+    .logo-image {
+      height: 40px;
+      width: auto;
+    }
+    
+  
+    .nav-menu {
+      display: flex;
+      gap: 2rem;
+      margin: 0;
+      padding: 0;
+      flex-wrap: nowrap;
+    }
+    
+    .nav-link {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+      padding: 0.5rem;
+      font-size: 1.1rem;
+      white-space: nowrap;
+      display: block;
+    }
+    
+    .nav-link:hover {
+      color: #40e0d0;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #40e0d0;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .active-link {
+      color: #40e0d0;
+    }
+    
+    .active-link::after {
+      width: 100%;
+      background: #40e0d0;
+    }
+    
+   
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 101;
+    }
+    
+    
+    .login-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 3rem;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-top: 80px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .login-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border-color: rgba(64, 224, 208, 0.3);
+    }
+    
+   
+    .login-container:focus-within {
+      box-shadow: 0 0 25px rgba(64, 224, 208, 0.4);
+    }
+    
+    .login-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    
+    .logo {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(64, 224, 208, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .logo:hover {
+      transform: rotate(10deg);
+    }
+    
+    h2 {
+      margin: 0;
+      color: white;
+      font-weight: 600;
+      font-size: 1.8rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .input-group {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      margin-bottom: 0.8rem;
+      font-weight: 500;
+      display: block;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.1rem;
+    }
+    
+    input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #40e0d0;
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 15px rgba(64, 224, 208, 0.3);
+    }
+    
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .input-icon {
+      position: absolute;
+      right: 15px;
+      top: 45px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    
+   
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .remember-me input {
+      width: auto;
+      margin: 0;
+    }
+    
+    .forgot-password {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    
+    .forgot-password:hover {
+      color: #40e0d0;
+      text-decoration: underline;
+    }
+    
+   
+    button {
+      background: linear-gradient(135deg, rgba(64, 224, 208, 0.4) 0%, rgba(72, 202, 228, 0.4) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 30px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      color: white;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 1rem;
+      position: relative;
+      overflow: hidden;
+      font-size: 1.1rem;
+    }
+    
+    button:hover {
+      background: linear-gradient(135deg, rgba(64, 224, 208, 0.6) 0%, rgba(72, 202, 228, 0.6) 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+    
+    button:active {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+   
+    button::after {
+      content: "";
+      display: block;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
+      background-repeat: no-repeat;
+      background-position: 50%;
+      transform: scale(10, 10);
+      opacity: 0;
+      transition: transform .5s, opacity 1s;
+    }
+    
+    button:active::after {
+      transform: scale(0, 0);
+      opacity: .3;
+      transition: 0s;
+    }
+    
+  
+    .signup-prompt {
+      text-align: center;
+      margin-top: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.95rem;
+    }
+    
+    .signup-link {
+      color: #40e0d0;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .signup-link:hover {
+      text-decoration: underline;
+      color: #5cffe2;
+    }
+    
+  
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 2rem;
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+      color: white;
+      transform: translateX(-5px);
+    }
+    
+    .back-link::before {
+      content: "←";
+      margin-right: 5px;
+      transition: all 0.3s ease;
+    }
+    
+    .back-link:hover::before {
+      margin-right: 8px;
+    }
+    
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0, 15, 31, 0.8);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+    }
+    
+    
+    @media (max-width: 768px) {
+      .nav-header {
+        padding: 0.8rem 1.5rem;
+      }
+      
+      .mobile-menu-btn {
+        display: block;
+      }
+      
+      .nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        height: 100vh;
+        width: 250px;
+        flex-direction: column;
+        background: rgba(0, 15, 31, 0.95);
+        padding: 80px 30px 30px;
+        gap: 2rem;
+        transition: all 0.4s ease;
+        box-shadow: -5px 0 30px rgba(0, 0, 0, 0.2);
+      }
+      
+      .nav-menu.active {
+        right: 0;
+      }
+      
+      .nav-link {
+        font-size: 1.2rem;
+      }
+      
+      .login-container {
+        width: 90%;
+        padding: 2rem;
+        margin-top: 60px;
+      }
+      
+      .logo {
+        width: 70px;
+        height: 70px;
+      }
+      
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .nav-header {
+        padding: 0.8rem 1rem;
+      }
+      
+      .logo-text {
+        font-size: 1.3rem;
+      }
+      
+      .logo-image {
+        height: 32px;
+      }
+      
+      .login-container {
+        padding: 1.5rem;
+      }
+      
+      .options-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      
+      .forgot-password {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="bubble" style="width: 100px; height: 100px; top: 10%; left: 10%; animation-delay: 0s;"></div>
+  <div class="bubble" style="width: 150px; height: 150px; top: 50%; left: 80%; animation-delay: 2s;"></div>
+  <div class="bubble" style="width: 80px; height: 80px; top: 30%; left: 60%; animation-delay: 4s;"></div>
+  <div class="bubble" style="width: 120px; height: 120px; top: 70%; left: 30%; animation-delay: 1s;"></div>
+  <div class="bubble" style="width: 60px; height: 60px; top: 85%; left: 15%; animation-delay: 3s;"></div>
+
+ 
+  <header class="nav-header">
+    <div class="logo-container">
+      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" class="logo-image">
+      <span class="logo-text">WaveAway</span>
+    </div>
+    
+   
+    <button class="mobile-menu-btn" id="menu-toggle">☰</button>
+    
+    <nav class="nav-menu" id="nav-menu">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="about.html" class="nav-link">About</a>
+      <a href="login.html" class="nav-link active-link">Login</a>
+    </nav>
+  </header>
+
+  
+  <div class="login-container">
+    <div class="login-header">
+      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" class="logo">
+      <h2>Welcome Back</h2>
+    </div>
+    <form id="loginForm">
+     
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your username" required />
+        <div class="input-icon">👤</div>
+      </div>
+
+    
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+        <div class="input-icon">🔒</div>
+      </div>
+
+      
+      <div class="options-row">
+        <div class="remember-me">
+          <input type="checkbox" id="remember" />
+          <label for="remember" style="margin-bottom: 0">Remember me</label>
+        </div>
+        <a href="#" class="forgot-password">Forgot password?</a>
+      </div>
+
+      <button type="submit" id="loginBtn">Login</button>
+      
+    <a href="index.html" class="back-link">Back to home</a>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Mobile menu functionality
+      const menuToggle = document.getElementById('menu-toggle');
+      const navMenu = document.getElementById('nav-menu');
+      
+      if (menuToggle) {
+        menuToggle.addEventListener('click', function() {
+          navMenu.classList.toggle('active');
+        });
+      }
+      
+      // Close menu when clicking on a link
+      const navLinks = document.querySelectorAll('.nav-link');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          navMenu.classList.remove('active');
+        });
+      });
+      
+      // Close menu when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!event.target.closest('.nav-menu') && 
+            !event.target.closest('.mobile-menu-btn') && 
+            navMenu.classList.contains('active')) {
+          navMenu.classList.remove('active');
+        }
+      });
+      
+      // Login form submission
+      const loginForm = document.getElementById('loginForm');
+      
+      loginForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        
+        if (username && password) {
+
+          localStorage.setItem('username', username);
+          
+          window.location.href = 'dashboard.html';
+        } else {
+          alert('Please enter both username and password');
+        }
+      });
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginForm = document.getElementById('loginForm');
+      
+      loginForm.addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+        
+        // Get the username from the form
+        const username = document.getElementById('username').value;
+        
+        // Store the username in sessionStorage (temporary, cleared when browser is closed)
+        if (username) {
+          sessionStorage.setItem('waveawayUsername', username);
+        }
+        
+        // Redirect to dashboard page
+        window.location.href = 'dashboard.html';
+      });
+      
+      // Also add click event for signup link
+      const signupLink = document.querySelector('.signup-link');
+      signupLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Redirect directly to dashboard for now
+        // In a real app, this would go to a signup page first
+        window.location.href = 'dashboard.html';
+      });
+    });
+  </script>
+</body>
+</html>

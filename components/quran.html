@@ -1,0 +1,64 @@
+<h2>Quran Reader</h2>
+<!-- Mode Selection Tabs -->
+<div class="quran-mode-selection">
+  <button class="quran-mode-btn active" data-mode="read">Read Quran</button>
+  <button class="quran-mode-btn" data-mode="listen">Listen to Recitation</button>
+</div>
+
+<div class="quran-container">
+  <!-- PDF Reading Mode -->
+  <div id="read-mode" class="quran-mode active">
+    <div class="quran-controls">
+      <div class="navigation-controls">
+        <button id="prev-page">Previous Page</button>
+        <span id="page-num">Page: 1 / 624</span>
+        <button id="next-page">Next Page</button>
+      </div>
+      
+      <div class="search-box">
+        <input
+        type="text"
+        id="quran-search"
+        min="1"
+        placeholder="Search pages number..."
+      />
+
+        
+        <button id="search-btn">Search</button>
+      </div>
+    </div>
+    
+    <!-- PDF Viewer -->
+    <div id="pdf-viewer">
+      <canvas id="pdf-canvas"></canvas>
+    </div>
+    
+    <!-- Search Results -->
+    <div id="search-results" class="search-results" style="display: none;">
+      <h3>Search Results</h3>
+      <div id="results-list"></div>
+    </div>
+  </div>
+  
+  <!-- Audio Recitation Mode -->
+  <div id="listen-mode" class="quran-mode">
+    <div class="recitation-container">
+      <h3>Select Surah to Listen</h3>
+      
+      <div class="recitation-controls">
+        <select id="surah-select">
+          <option value="">Select Surah</option>
+          <option value="1">1. Al-Fatiha</option>
+          <option value="2">2. Al-Baqarah</option>
+          <option value="3">3. Aal-Imran</option>
+          <option value="4">4. An-Nisa</option>
+          <option value="5">5. Al-Ma'idah</option>
+        </select>
+        <button id="load-recitation">Play Recitation</button>
+      </div>
+      <!-- YouTube Player for Recitations -->
+      <div id="youtube-player-container"></div>
+    </div>
+  </div>
+</div>
+

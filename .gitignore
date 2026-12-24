@@ -1,0 +1,13 @@
+# Too big for GitHub (>100 MB) - being replaced by a Quran API
+assets/pdf/
+
+# Secrets (for the Groq key later)
+.env
+
+# Python (for the chatbot backend later)
+venv/
+__pycache__/
+
+# Editor
+.vscode/
+launch.json

@@ -1,0 +1,41 @@
+<div class="mood-tracker">
+  <div class="mood-input-section">
+    <h2>How are you feeling today?</h2>
+    <div class="emoji-container">
+      <div class="emoji-btn" data-mood="happy">😊</div>
+      <div class="emoji-btn" data-mood="sad">😔</div>
+      <div class="emoji-btn" data-mood="angry">😠</div>
+      <div class="emoji-btn" data-mood="anxious">😰</div>
+      <div class="emoji-btn" data-mood="calm">😌</div>
+      <div class="emoji-btn" data-mood="excited">🤩</div>
+    </div>
+    <div class="mood-description">
+      <h3>Describe your mood in a word:</h3>
+      <input type="text" id="mood-word" placeholder="e.g., Peaceful, Stressed, Hopeful...">
+    </div>
+    <button class="save-btn">Save Mood</button>
+  </div>
+  
+  <div class="section-divider">
+    <hr>
+    <button id="view-history-btn" class="view-history-btn">Toggle Mood History</button>
+  </div>
+  
+  <!--History Section -->
+  <div id="mood-history-section" class="mood-history-section hidden">
+    <h2>Your Mood History</h2>
+    <div class="history-filters">
+      <button class="filter-btn active" data-filter="all">All Moods</button>
+      <button class="filter-btn" data-filter="happy">Happy</button>
+      <button class="filter-btn" data-filter="sad">Sad</button>
+      <button class="filter-btn" data-filter="angry">Angry</button>
+      <button class="filter-btn" data-filter="anxious">Anxious</button>
+      <button class="filter-btn" data-filter="calm">Calm</button>
+      <button class="filter-btn" data-filter="excited">Excited</button>
+    </div>
+    <div class="history-container">
+      <div id="mood-entries" class="mood-entries">
+      </div>
+    </div>
+  </div>
+</div>

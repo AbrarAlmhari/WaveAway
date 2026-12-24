@@ -1,0 +1,331 @@
+/* Stress Test Modal Styles */
+.stress-test-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+  
+  .stress-test-modal.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .stress-test-content {
+    background: linear-gradient(to bottom, #e6f7ff, #ffffff);
+    width: 90%;
+    max-width: 600px;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 8px 30px rgba(0, 77, 128, 0.2);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #a0d8ef;
+  }
+  
+  .stress-test-content::before {
+    content: "";
+    position: absolute;
+    bottom: -50px;
+    left: -50px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(160, 216, 239, 0.3) 0%, rgba(160, 216, 239, 0) 70%);
+    border-radius: 50%;
+    z-index: -1;
+  }
+  
+  .stress-test-content::after {
+    content: "";
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(160, 216, 239, 0.3) 0%, rgba(160, 216, 239, 0) 70%);
+    border-radius: 50%;
+    z-index: -1;
+  }
+  
+  .stress-test-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  
+  .stress-test-header h2 {
+    color: #005f87;
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+  }
+  
+  .stress-test-header p {
+    color: #4a96bc;
+    font-size: 1rem;
+  }
+  
+  .stress-test-progress {
+    margin-bottom: 2rem;
+  }
+  
+  .progress-bar {
+    background-color: #e0f2fa;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+  
+  .progress-fill {
+    background: linear-gradient(to right, #4a96bc, #005f87);
+    height: 100%;
+    width: 10%;
+    transition: width 0.3s ease;
+  }
+  
+  .question-counter {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #4a96bc;
+  }
+  
+  .stress-test-questions {
+    margin-bottom: 2rem;
+  }
+  
+  .question-item {
+    display: none;
+  }
+  
+  .question-item.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .question-text {
+    font-size: 1.1rem;
+    color: #005f87;
+    margin-bottom: 1.5rem;
+  }
+  
+  .answer-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .answer-option {
+    background-color: #ffffff;
+    border: 1px solid #a0d8ef;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+  }
+  
+  .answer-option:hover {
+    background-color: #e0f2fa;
+    transform: translateY(-2px);
+  }
+  
+  .answer-option.selected {
+    background-color: #a0d8ef;
+    border-color: #4a96bc;
+  }
+  
+  .answer-option-radio {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #4a96bc;
+    border-radius: 50%;
+    margin-right: 12px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  
+  .answer-option.selected .answer-option-radio::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #005f87;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .answer-option-text {
+    flex-grow: 1;
+    color: #005f87;
+  }
+  
+  .stress-test-results {
+    display: none;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .stress-meter {
+    height: 8px;
+    background-color: #e0f2fa;
+    border-radius: 4px;
+    margin: 1.5rem 0;
+    overflow: hidden;
+  }
+  
+  .stress-meter-fill {
+    height: 100%;
+    background: linear-gradient(to right, #4eb1c9, #0088cc, #005f87);
+    width: 0%;
+    transition: width 1s ease;
+  }
+  
+  .stress-category {
+    margin-bottom: 1.5rem;
+  }
+  
+  .stress-category h4 {
+    color: #005f87;
+    margin-bottom: 0.5rem;
+  }
+  
+  .stress-category p {
+    color: #4a96bc;
+  }
+  
+  .stress-affirmation {
+    background-color: #e0f2fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .stress-affirmation p {
+    color: #005f87;
+    font-style: italic;
+  }
+  
+  .recommendations {
+    text-align: left;
+  }
+  
+  .recommendations h4 {
+    color: #005f87;
+    margin-bottom: 1rem;
+  }
+  
+  .recommendations ul {
+    padding-left: 1.5rem;
+  }
+  
+  .recommendations li {
+    margin-bottom: 0.5rem;
+    color: #4a96bc;
+  }
+  
+  .recommendations li.highlight {
+    color: #005f87;
+    font-weight: bold;
+  }
+  
+  .stress-test-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+  }
+  
+  .stress-test-btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .stress-test-btn.primary {
+    background-color: #005f87;
+    color: white;
+    border: none;
+  }
+  
+  .stress-test-btn.primary:hover {
+    background-color: #004a6e;
+    transform: translateY(-2px);
+  }
+  
+  .stress-test-btn.secondary {
+    background-color: transparent;
+    color: #005f87;
+    border: 1px solid #005f87;
+  }
+  
+  .stress-test-btn.secondary:hover {
+    background-color: #e0f2fa;
+  }
+  
+  .stress-test-btn.secondary:disabled {
+    color: #a0d8ef;
+    border-color: #a0d8ef;
+    cursor: not-allowed;
+  }
+  
+  .stress-test-btn.tertiary {
+    background-color: transparent;
+    color: #4a96bc;
+    border: none;
+    text-decoration: underline;
+  }
+  
+  .stress-test-btn.tertiary:hover {
+    color: #005f87;
+  }
+  
+  .hidden {
+    display: none;
+  }
+  
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .stress-test-content {
+      padding: 1.5rem;
+      max-width: 95%;
+    }
+    
+    .stress-test-header h2 {
+      font-size: 1.5rem;
+    }
+    
+    .answer-options {
+      gap: 0.5rem;
+    }
+    
+    .answer-option {
+      padding: 0.6rem 0.8rem;
+    }
+    
+    .stress-test-actions {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
+    .stress-test-btn {
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+    }
+  }

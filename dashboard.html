@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WaveAway Dashboard</title>
+  <link rel="stylesheet" href="CSS/style.css">
+  <!-- Individual component CSS files -->
+  <link rel="stylesheet" href="CSS/mood-tracker.css">
+  <link rel="stylesheet" href="CSS/journal.css">
+  <link rel="stylesheet" href="CSS/audio-player.css">
+  <link rel="stylesheet" href="CSS/bubble-game.css">
+  <link rel="stylesheet" href="CSS/quran-reader.css">
+  <link rel="stylesheet" href="CSS/chat.css">
+  <link rel="stylesheet" href="CSS/settings.css">
+  <link rel="stylesheet" href="CSS/light-mode-style.css">
+  <link rel="stylesheet" href="CSS/avatar.css">
+  <link rel="stylesheet" href="CSS/quotes.css">
+  <link rel="stylesheet" href="CSS/stress-test.css">
+  <link rel="stylesheet" href="CSS/breathe.css">
+</head>
+<body>
+  <header>
+    <div class="logo-container">
+      <img src="assets/Pictures/3dabe40b-a74f-4c07-9dc5-2ebba7d08737_removalai_preview.png" alt="WaveAway Logo" class="header-logo">
+      <h1>WaveAway</h1>
+    </div>
+  </header>
+  
+<div class="avatar-container">
+  <button id="avatar-button" class="avatar-btn" aria-label="Change avatar">
+    <img id="current-avatar" src="assets/Pictures/default-avatar.jpg" alt="User avatar" />
+  </button>
+</div>
+
+<div id="avatar-modal" class="avatar-modal">
+  <div class="avatar-modal-content">
+    <h3>Choose Your Avatar</h3>
+    <div class="avatar-grid">
+      <!-- avatar options -->
+      <div class="avatar-option" data-avatar="avatar1">
+        <img src="assets/Pictures/avatar1.jpg" alt="Avatar option 1" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar2">
+        <img src="assets/Pictures/avatar2.jpg" alt="Avatar option 2" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar3">
+        <img src="assets/Pictures/avatar3.jpg" alt="Avatar option 3" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar4">
+        <img src="assets/Pictures/avatar4.jpg" alt="Avatar option 4" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar5">
+        <img src="assets/Pictures/avatar5.jpg" alt="Avatar option 5" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar6">
+        <img src="assets/Pictures/avatar6.jpg" alt="Avatar option 6" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar7">
+        <img src="assets/Pictures/avatar7.jpg" alt="Avatar option 7" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar8">
+        <img src="assets/Pictures/avatar8.jpg" alt="Avatar option 8" />
+      </div>
+      <div class="avatar-option" data-avatar="avatar9">
+        <img src="assets/Pictures/avatar9.jpg" alt="Avatar option 9" />
+      </div>
+    </div>
+    <div class="avatar-buttons">
+      <button id="avatar-cancel" class="avatar-cancel-btn">Cancel</button>
+      <button id="avatar-done" class="avatar-done-btn">Apply</button>
+    </div>
+  </div>
+</div>
+
+  <!-- welcome banner -->
+  <div class="welcome-banner" id="welcome-banner">Welcome </div>
+
+  <div class="tab-container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="mood-tracker">Mood Tracker</button>
+      <button class="tab-btn" data-tab="journal">Journal</button>
+      <button class="tab-btn" data-tab="audio-player">Relaxing Audio</button>
+      <button class="tab-btn" data-tab="chat">Venting Bot</button>
+      <button class="tab-btn" data-tab="bubble-game">Mini game</button>
+      <button class="tab-btn" data-tab="breathe">Breathe</button>
+      <button class="tab-btn" data-tab="quran">Quran</button>
+    </div>
+    
+    <!-- Component HTML files -->
+    <div id="mood-tracker" class="tab-content active"></div>
+    <div id="journal" class="tab-content"></div>
+    <div id="audio-player" class="tab-content"></div>
+    <div id="chat" class="tab-content"></div>
+    <div id="bubble-game" class="tab-content"></div>
+    <div id="quran" class="tab-content"></div>
+    <div id="avatar" class="tab-content"></div>
+    <div id="breathe" class="tab-content"></div>
+  </div>
+
+  <!-- Settings Button and Panel -->
+  <button class="settings-btn" id="settings-btn">
+    <div class="settings-icon">⚙️</div>
+  </button>
+
+  <div class="settings-panel" id="settings-panel">
+    <h3>Settings</h3>
+    <div class="setting-item">
+      <label for="user-name">Your Name:</label>
+      <input type="text" id="user-name" placeholder="Enter your name" />
+    </div>
+    <div class="setting-item">
+      <label for="user-age">Your Age:</label>
+      <input
+        type="number"
+        id="user-age"
+        placeholder="Enter your age"
+        min="1"
+        max="120"
+      />
+    </div>
+    <div class="setting-item">
+      <label for="user-birthday">Your Birthday:</label>
+      <input
+        type="date"
+        id="user-birthday"
+        placeholder="Select your birthday"
+      />
+    </div>
+    <div class="setting-item">
+      <div class="theme-toggle">
+        <div class="theme-icons">
+          <span>☀️</span>
+          <span>Light</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="theme-toggle" />
+          <span class="slider"></span>
+        </label>
+        <div class="theme-icons">
+          <span>Dark</span>
+          <span>🌙</span>
+        </div>
+      </div>
+    </div>
+    <button class="save-settings-btn" id="save-settings">
+      Save Settings
+    </button>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get the welcome banner element
+      const welcomeBanner = document.getElementById('welcome-banner');
+      
+      // Check if there's a username stored in session
+      const username = sessionStorage.getItem('waveawayUsername');
+      
+      // Update welcome message
+      if (username) {
+        welcomeBanner.textContent = `Welcome, ${username}!`;
+      } else {
+        welcomeBanner.textContent = 'Welcome to WaveAway!';
+      }
+      
+      // You could also pre-fill the username in settings if you want
+      const userNameInput = document.getElementById('user-name');
+      if (userNameInput && username) {
+        userNameInput.value = username;
+      }
+    });
+  </script>
+
+  <!-- Main JavaScript -->
+  <script src="JS/main.js"></script>
+  
+  <!--  JavaScript files -->
+  <script src="JS/mood-tracker.js"></script>
+  <script src="JS/journal.js"></script>
+  <script src="JS/avatar.js"></script>
+  <script src="JS/audio-player.js"></script>
+  <script src="JS/chat.js"></script>
+  <script src="JS/bubble-game.js"></script>
+  <script src="JS/quran-mode-switcher.js"></script>
+  <script src="JS/quran-reader.js"></script>
+  <script src="JS/settings.js"></script>
+  <script src="JS/waves.js"></script>
+  <script src="JS/quotes.js"></script>
+  <script src="JS/stress-test.js"></script>
+  <script src="JS/breathe.js"></script>
+  
+
+  <!-- PDF.js and YouTube API -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
