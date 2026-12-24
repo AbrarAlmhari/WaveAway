@@ -33,7 +33,7 @@
 .mood-history { display: flex; flex-direction: column; gap: 18px; }
 .mood-entries { margin: 0; padding: 0; list-style: none; }
 .mood-entry { display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-.mood-entry-line { flex: none; width: 96px; color: var(--accent); }
+.mood-entry-line { flex: none; width: 96px; height: auto; aspect-ratio: 200 / 80; color: var(--accent); }
 .mood-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mood-entry-name { font-size: 17px; font-weight: 600; }
 .mood-entry-word { font-size: 16px; color: var(--ink-soft); overflow-wrap: anywhere; }
@@ -60,7 +60,7 @@
   .quote-wave--pc { display: none; }
   .quote-wave--phone { display: block; width: calc(100% + 2 * var(--pad-x)); max-width: none; height: 90px; margin: 10px calc(-1 * var(--pad-x)) 0; }
   .quote-text { font-size: 24px; max-width: none; }
-  .mood-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; grid-template-areas: "line text del" "line date del"; column-gap: 14px; }
+  .mood-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; grid-template-areas: "line text del" "line date del"; column-gap: 14px; row-gap: 4px; }
   .mood-entry-line { grid-area: line; width: 64px; }
   .mood-entry-text { grid-area: text; gap: 0; }
   .mood-entry-date { grid-area: date; text-align: left; font-size: 15px; }

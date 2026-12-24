@@ -26,10 +26,11 @@ Setup steps: [worker/README.md](worker/README.md). Until it's set up, the bot us
 | Path | What's there |
 | --- | --- |
 | `index.html`, `about.html`, `login.html` | Public pages |
-| `dashboard.html` | The app shell: header, tabs, settings |
+| `dashboard.html` | The app shell: sidebar (PC), top and bottom bars (phone), settings, More |
 | `components/*.html` | Each tab's markup, loaded on demand |
-| `JS/` | One script per feature; `main.js` loads the tabs, `onboarding.js` runs the first-visit welcome and tour |
-| `CSS/` | One stylesheet per feature; `theme.css` and `light-mode-style.css` give the whole dashboard one look |
+| `JS/` | One script per feature; `main.js` handles the page links (`#journal`, `#settings`…), `onboarding.js` runs the first-visit welcome and tour, `theme-boot.js` applies light or dark mode before the page shows |
+| `CSS/` | `tokens.css` holds every colour and font (light and dark); `base.css` the shared buttons, fields and headings; `app.css` the dashboard layout; then one stylesheet per feature |
+| `assets/` | `brand/` logo and icons, `icons.svg` interface icons and mood lines, sounds and avatars |
 | `worker/` | The Groq proxy for the chatbot |
 
 ## Credits
