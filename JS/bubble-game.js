@@ -31,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       this.initialized = true;
       
-      console.log("Bubble game elements found, initializing game");
       
       // Add event listeners
       this.startButton.addEventListener('click', () => this.startGame());
@@ -43,25 +42,15 @@ document.addEventListener('DOMContentLoaded', () => {
       // Add just a couple of ambient bubbles (decorative only)
       this.addAmbientBubbles(3);
       
-      // Make sure the container is properly sized
-      this.setContainerHeight();
-      window.addEventListener('resize', () => this.setContainerHeight());
-    },
-    
-    setContainerHeight: function() {
-      // Ensure container has a reasonable height
-      const viewportHeight = window.innerHeight;
-      const containerTop = this.container.getBoundingClientRect().top;
-      const minHeight = 400;
-      const maxHeight = Math.min(500, viewportHeight * 0.7);
-      
-      this.container.style.height = Math.max(minHeight, maxHeight) + 'px';
+      // Stop the round if the user leaves the page
+      document.addEventListener('tabShown', (e) => {
+        if (e.detail.id !== 'bubble-game' && this.isPlaying) this.resetGame();
+      });
     },
     
     startGame: function() {
       if (this.isPlaying) return;
       
-      console.log("Starting bubble game");
       this.isPlaying = true;
       this.startButton.disabled = true;
       this.timeLeft = 60;
@@ -107,9 +96,11 @@ document.addEventListener('DOMContentLoaded', () => {
     createBubble: function() {
       if (!this.isPlaying || !this.container) return;
       
-      // Create bubble element
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
+      // Create bubble element (a real button, in one of three colours)
+      const bubble = document.createElement('button');
+      bubble.type = 'button';
+      bubble.className = `bubble bubble--${(this.created = (this.created || 0) + 1) % 3}`;
+      bubble.setAttribute('aria-label', 'Pop bubble');
       
       // Random size between 40 and 80px
       const size = Math.floor(Math.random() * 40) + 40;
@@ -170,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         
+        if (bubble.classList.contains('pop')) return;
         bottom += speed;
         bubble.style.bottom = `${bottom}px`;
         
@@ -189,9 +181,11 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     
     playPopSound: function() {
-      // Create a simple pop sound with the Web Audio API
+      // Create a simple pop sound with the Web Audio API (one shared context)
       try {
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (!this.audioContext) this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const audioContext = this.audioContext;
+        if (audioContext.state === 'suspended') audioContext.resume();
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
         
@@ -236,15 +230,17 @@ document.addEventListener('DOMContentLoaded', () => {
     showGameOverMessage: function() {
       const resultOverlay = document.createElement('div');
       resultOverlay.className = 'result-overlay';
+      resultOverlay.setAttribute('role', 'status');
       
       const resultBox = document.createElement('div');
       resultBox.className = 'result-box';
       
-      const resultText = document.createElement('h3');
-      resultText.textContent = `Game over! You popped ${this.poppedCount} bubbles.`;
+      const resultText = document.createElement('h2');
+      resultText.textContent = `Game over! You popped ${this.poppedCount} ${this.poppedCount === 1 ? 'bubble' : 'bubbles'}.`;
       
       const closeButton = document.createElement('button');
-      closeButton.className = 'game-btn';
+      closeButton.type = 'button';
+      closeButton.className = 'btn btn-light';
       closeButton.textContent = 'Close';
       closeButton.addEventListener('click', () => {
         resultOverlay.remove();
@@ -316,6 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = 0; i < count; i++) {
         const ambientBubble = document.createElement('div');
         ambientBubble.className = 'bubble ambient-bubble';
+        ambientBubble.setAttribute('aria-hidden', 'true');
         
         const size = Math.floor(Math.random() * 20) + 15;
         ambientBubble.style.width = `${size}px`;

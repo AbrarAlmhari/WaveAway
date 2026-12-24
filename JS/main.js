@@ -28,7 +28,7 @@
     const container = document.getElementById(id);
     if (!container) return Promise.reject(new Error(`#${id} not found`));
 
-    loaded[id] = fetch(`components/${id}.html`)
+    loaded[id] = fetch(`components/${id}.html`, { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(`components/${id}.html: HTTP ${res.status}`);
         return res.text();

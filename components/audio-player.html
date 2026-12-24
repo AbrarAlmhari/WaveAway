@@ -1,107 +1,79 @@
-<div class="audio-container">
-  <h2 class="section-title">Relaxing Sounds</h2>
-  <div class="audio-list">
-    <div class="audio-item">
-      <div class="audio-icon">🌊</div>
-      <h3 class="audio-title">Ocean Waves</h3>
-      <div class="audio-controls">
-        <button class="control-button play-btn"><i class="fas fa-play"></i></button>
-        <button class="control-button stop-btn"><i class="fas fa-stop"></i></button>
-      </div>
-      <div class="volume-container">
-        <div class="volume-icon"><i class="fas fa-volume-up"></i></div>
-        <input type="range" class="volume-slider" min="0" max="100" value="80">
-      </div>
-      <audio preload="none">
-        <source src="assets/AUDIOS/ocean-waves-250310.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-      </audio>
+<div class="page-head">
+  <h1 class="page-title">Relaxing sounds</h1>
+  <p class="page-sub">Pick a sound, set the volume and let it play.</p>
+</div>
+
+<div class="audio-list">
+  <article class="audio-item">
+    <svg class="audio-art" aria-hidden="true" viewBox="0 0 200 80"><path d="M-6.00 20.00C13.30 20.00 27.70 60.00 47.00 60.00C66.30 60.00 80.70 20.00 100.00 20.00C119.30 20.00 133.70 60.00 153.00 60.00C172.30 60.00 186.70 20.00 206.00 20.00" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 class="audio-title">Ocean Waves</h2>
+    <div class="audio-controls">
+      <button type="button" class="btn btn-primary btn-sm play-btn" aria-pressed="false" aria-label="Play Ocean Waves">Play</button>
+      <label class="volume-container">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg>
+        <input type="range" class="volume-slider" min="0" max="100" value="80" aria-label="Ocean Waves volume">
+      </label>
     </div>
-    
-    <div class="audio-item">
-      <div class="audio-icon">☔</div>
-      <h3 class="audio-title">Rain Sounds</h3>
-      <div class="audio-controls">
-        <button class="control-button play-btn"><i class="fas fa-play"></i></button>
-        <button class="control-button stop-btn"><i class="fas fa-stop"></i></button>
-      </div>
-      <div class="volume-container">
-        <div class="volume-icon"><i class="fas fa-volume-up"></i></div>
-        <input type="range" class="volume-slider" min="0" max="100" value="80">
-      </div>
-      <audio preload="none">
-        <source src="assets/AUDIOS/sleep-well-rainy-toasted-white-noise-mix-229397.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-      </audio>
+    <audio preload="none" loop><source src="assets/AUDIOS/ocean-waves-250310.mp3" type="audio/mpeg"></audio>
+  </article>
+  <article class="audio-item">
+    <svg class="audio-art" aria-hidden="true" viewBox="0 0 200 80"><path d="M12 16L6 30M44 34L38 48M76 14L70 28M108 36L102 50M140 16L134 30M172 34L166 48M28 58L22 72M92 60L86 74M156 58L150 72M194 12L188 26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 class="audio-title">Rain Sounds</h2>
+    <div class="audio-controls">
+      <button type="button" class="btn btn-primary btn-sm play-btn" aria-pressed="false" aria-label="Play Rain Sounds">Play</button>
+      <label class="volume-container">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg>
+        <input type="range" class="volume-slider" min="0" max="100" value="80" aria-label="Rain Sounds volume">
+      </label>
     </div>
-    
-    <div class="audio-item">
-      <div class="audio-icon">⚪</div>
-      <h3 class="audio-title">White Noise</h3>
-      <div class="audio-controls">
-        <button class="control-button play-btn"><i class="fas fa-play"></i></button>
-        <button class="control-button stop-btn"><i class="fas fa-stop"></i></button>
-      </div>
-      <div class="volume-container">
-        <div class="volume-icon"><i class="fas fa-volume-up"></i></div>
-        <input type="range" class="volume-slider" min="0" max="100" value="80">
-      </div>
-      <audio preload="none">
-        <source src="assets/AUDIOS/03-White-Noise-10min.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-      </audio>
+    <audio preload="none" loop><source src="assets/AUDIOS/sleep-well-rainy-toasted-white-noise-mix-229397.mp3" type="audio/mpeg"></audio>
+  </article>
+  <article class="audio-item">
+    <svg class="audio-art" aria-hidden="true" viewBox="0 0 200 80"><path d="M4 40L10 26L16 54L22 20L28 58L34 30L40 50L46 18L52 60L58 28L64 52L70 22L76 56L82 32L88 48L94 20L100 60L106 26L112 54L118 30L124 50L130 18L136 58L142 28L148 52L154 24L160 56L166 32L172 48L178 22L184 58L190 34L196 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 class="audio-title">White Noise</h2>
+    <div class="audio-controls">
+      <button type="button" class="btn btn-primary btn-sm play-btn" aria-pressed="false" aria-label="Play White Noise">Play</button>
+      <label class="volume-container">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg>
+        <input type="range" class="volume-slider" min="0" max="100" value="80" aria-label="White Noise volume">
+      </label>
     </div>
-    
-    <div class="audio-item">
-      <div class="audio-icon">🟤</div>
-      <h3 class="audio-title">Brown Noise</h3>
-      <div class="audio-controls">
-        <button class="control-button play-btn"><i class="fas fa-play"></i></button>
-        <button class="control-button stop-btn"><i class="fas fa-stop"></i></button>
-      </div>
-      <div class="volume-container">
-        <div class="volume-icon"><i class="fas fa-volume-up"></i></div>
-        <input type="range" class="volume-slider" min="0" max="100" value="80">
-      </div>
-      <audio preload="none">
-        <source src="assets/AUDIOS/audiocheck.net_BrownNoise_15min.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-      </audio>
+    <audio preload="none" loop><source src="assets/AUDIOS/03-White-Noise-10min.mp3" type="audio/mpeg"></audio>
+  </article>
+  <article class="audio-item">
+    <svg class="audio-art" aria-hidden="true" viewBox="0 0 200 80"><path d="M-6.00 29.00C32.61 29.00 61.39 51.00 100.00 51.00C138.61 51.00 167.39 29.00 206.00 29.00" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 class="audio-title">Brown Noise</h2>
+    <div class="audio-controls">
+      <button type="button" class="btn btn-primary btn-sm play-btn" aria-pressed="false" aria-label="Play Brown Noise">Play</button>
+      <label class="volume-container">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg>
+        <input type="range" class="volume-slider" min="0" max="100" value="80" aria-label="Brown Noise volume">
+      </label>
     </div>
-    
-    <!--sound options and file paths -->
-    <div class="audio-item">
-      <div class="audio-icon">🍃</div>
-      <h3 class="audio-title">Nature</h3>
-      <div class="audio-controls">
-        <button class="control-button play-btn"><i class="fas fa-play"></i></button>
-        <button class="control-button stop-btn"><i class="fas fa-stop"></i></button>
-      </div>
-      <div class="volume-container">
-        <div class="volume-icon"><i class="fas fa-volume-up"></i></div>
-        <input type="range" class="volume-slider" min="0" max="100" value="80">
-      </div>
-      <audio preload="none">
-        <source src="assets/AUDIOS/nature-ambience-323729.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-      </audio>
+    <audio preload="none" loop><source src="assets/AUDIOS/audiocheck.net_BrownNoise_15min.mp3" type="audio/mpeg"></audio>
+  </article>
+  <article class="audio-item">
+    <svg class="audio-art" aria-hidden="true" viewBox="0 0 200 80"><path d="M70 58C58 26 88 10 138 12C142 50 112 72 70 58ZM52 72C72 52 92 40 114 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 class="audio-title">Nature</h2>
+    <div class="audio-controls">
+      <button type="button" class="btn btn-primary btn-sm play-btn" aria-pressed="false" aria-label="Play Nature">Play</button>
+      <label class="volume-container">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg>
+        <input type="range" class="volume-slider" min="0" max="100" value="80" aria-label="Nature volume">
+      </label>
     </div>
-    
-    <div class="audio-item">
-      <div class="audio-icon">🔥</div>
-      <h3 class="audio-title">Fire crackling</h3>
-      <div class="audio-controls">
-        <button class="control-button play-btn"><i class="fas fa-play"></i></button>
-        <button class="control-button stop-btn"><i class="fas fa-stop"></i></button>
-      </div>
-      <div class="volume-container">
-        <div class="volume-icon"><i class="fas fa-volume-up"></i></div>
-        <input type="range" class="volume-slider" min="0" max="100" value="80">
-      </div>
-      <audio preload="none">
-        <source src="assets/AUDIOS/fire-sound-222359.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
-      </audio>
+    <audio preload="none" loop><source src="assets/AUDIOS/nature-ambience-323729.mp3" type="audio/mpeg"></audio>
+  </article>
+  <article class="audio-item">
+    <svg class="audio-art" aria-hidden="true" viewBox="0 0 200 80"><path d="M70 68C50 50 66 36 76 24C80 36 88 36 90 10C116 26 134 48 114 68M36 60L30 50M44 34L40 26M150 58L158 48M144 28L150 18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 class="audio-title">Fire crackling</h2>
+    <div class="audio-controls">
+      <button type="button" class="btn btn-primary btn-sm play-btn" aria-pressed="false" aria-label="Play Fire crackling">Play</button>
+      <label class="volume-container">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg>
+        <input type="range" class="volume-slider" min="0" max="100" value="80" aria-label="Fire crackling volume">
+      </label>
     </div>
-  </div>
+    <audio preload="none" loop><source src="assets/AUDIOS/fire-sound-222359.mp3" type="audio/mpeg"></audio>
+  </article>
 </div>

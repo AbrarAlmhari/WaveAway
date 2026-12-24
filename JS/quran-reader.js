@@ -48,16 +48,25 @@
     const key = `${number}|${reciter}`;
     if (cache.has(key)) return cache.get(key);
     const [text, translation, recitation] = await getJSON(`${API}/surah/${number}/editions/${TEXT_EDITION},${TRANSLATION_EDITION},${reciter}`);
+    let bismillah = '';
     const ayahs = text.ayahs.map((a, i) => {
       let ar = a.text.replace(/^\uFEFF/, '').trim();
       // The API puts the Bismillah inside verse 1 of most surahs; it is shown separately instead
-      // (its exact characters vary, so drop the first four words when verse 1 starts with "بِسْمِ")
-      if (number !== 1 && number !== 9 && i === 0 && ar.startsWith('بِسْمِ')) ar = ar.split(/\s+/).slice(4).join(' ');
+      // (its exact characters vary, so the first four words are moved, exactly as the API sent them)
+      if (number !== 1 && number !== 9 && i === 0 && ar.startsWith('بِسْمِ')) {
+        const words = ar.split(/\s+/);
+        bismillah = words.slice(0, 4).join(' ');
+        ar = words.slice(4).join(' ');
+      }
       return { n: a.numberInSurah, ar, en: translation.ayahs[i].text, audio: recitation.ayahs[i].audio };
     });
-    const data = { number, ayahs, meta: { name: text.name, englishName: text.englishName, meaning: text.englishNameTranslation, type: text.revelationType, count: text.numberOfAyahs } };
+    const data = { number, ayahs, bismillah, meta: { name: text.name, englishName: text.englishName, meaning: text.englishNameTranslation, type: text.revelationType, count: text.numberOfAyahs } };
     cache.set(key, data);
     return data;
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function setStatus(html, isError) {
@@ -72,13 +81,14 @@
   function render() {
     const { meta, ayahs, number } = current;
     els.head.innerHTML = `
-      <div class="quran-surah-ar">${meta.name}</div>
-      <div class="quran-surah-en">${number}. ${meta.englishName} <span>· ${meta.meaning} · ${meta.count} verses · ${meta.type}</span></div>`;
-    els.bismillah.hidden = number === 1 || number === 9;
+      <h2 class="quran-surah-ar" lang="ar" dir="rtl">${escapeHtml(meta.name)}</h2>
+      <p class="quran-surah-en"><span>${number}. ${escapeHtml(meta.englishName)}</span> · ${escapeHtml(meta.meaning)} · ${meta.count} verses · ${escapeHtml(meta.type)}</p>`;
+    els.bismillah.textContent = current.bismillah || '';
+    els.bismillah.hidden = !current.bismillah;
     els.list.innerHTML = ayahs.map((a, i) => `
-      <li class="quran-ayah" data-index="${i}" tabindex="0" title="Play from this verse">
-        <p class="quran-ar" lang="ar" dir="rtl">${a.ar} <span class="quran-ayah-num">${toArabicDigits(a.n)}</span></p>
-        <p class="quran-en">${a.n}. ${a.en}</p>
+      <li class="quran-ayah" data-index="${i}" tabindex="0" aria-label="Verse ${a.n}. Press Enter to play from here">
+        <p class="quran-ar" lang="ar" dir="rtl">${escapeHtml(a.ar)}<span class="quran-ayah-num" aria-hidden="true">${toArabicDigits(a.n)}</span></p>
+        <p class="quran-en">${a.n}. ${escapeHtml(a.en)}</p>
       </li>`).join('');
     els.prevSurah.disabled = number <= 1;
     els.nextSurah.disabled = number >= 114;
@@ -95,18 +105,22 @@
     els.head.innerHTML = '';
     els.bismillah.hidden = true;
     setStatus('<span class="quran-spinner" aria-hidden="true"></span> Loading surah…');
+    els.reader.setAttribute('aria-busy', 'true');
     try {
       const data = await loadSurah(number, reciter);
       if (token !== loadToken) return; // a newer request won
       current = data;
       setStatus('');
+      els.reader.removeAttribute('aria-busy');
       render();
-      if (!opts.keepScroll) els.reader.scrollTop = 0;
+      // A new surah starts at its title
+      if (!opts.keepScroll && els.player.getBoundingClientRect().top < 0) els.player.scrollIntoView({ block: 'start' });
       if (opts.autoplay) play(0);
     } catch (err) {
       if (token !== loadToken) return;
       console.error('Quran load failed:', err);
-      setStatus(`Couldn't load the surah. Check your internet connection. <button type="button" class="quran-retry">Try again</button>`, true);
+      els.reader.removeAttribute('aria-busy');
+      setStatus(`Couldn't load the surah. Check your internet connection. <button type="button" class="btn btn-outline btn-sm quran-retry">Try again</button>`, true);
       els.status.querySelector('.quran-retry').addEventListener('click', () => openSurah(number, opts));
     }
   }
@@ -118,11 +132,13 @@
     const el = els.list.querySelector(`.quran-ayah[data-index="${i}"]`);
     if (!el) return;
     el.classList.add('active');
-    // Keep the verse in view inside the reader box only (don't scroll the whole page)
-    const box = els.reader;
-    const top = el.offsetTop; // .quran-reader is position:relative, so this is relative to the box
-    if (top < box.scrollTop + 40 || top + el.offsetHeight > box.scrollTop + box.clientHeight - 40) {
-      box.scrollTo({ top: top - box.clientHeight / 3, behavior: 'smooth' });
+    // Keep the playing verse in view (the page scrolls; leave room for the phone's bottom bar)
+    const r = el.getBoundingClientRect();
+    const bottomBar = document.querySelector('.tabbar');
+    const barH = bottomBar && getComputedStyle(bottomBar).display !== 'none' ? bottomBar.offsetHeight : 0;
+    if (r.top < 80 || r.bottom > window.innerHeight - barH - 40) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: window.scrollY + r.top - (window.innerHeight - barH) / 3, behavior: reduced ? 'auto' : 'smooth' });
     }
   }
 
@@ -130,14 +146,13 @@
     if (!current) return;
     const total = current.ayahs.length;
     if (playIndex >= 0) {
-      els.now.textContent = `${current.meta.englishName} · verse ${playIndex + 1} of ${total}`;
+      els.now.innerHTML = `<strong>${escapeHtml(current.meta.englishName)}</strong> · verse ${playIndex + 1} of ${total}`;
       els.bar.style.width = `${((playIndex + 1) / total) * 100}%`;
     } else {
-      els.now.textContent = `${current.meta.englishName} · press play to listen`;
+      els.now.innerHTML = `<strong>${escapeHtml(current.meta.englishName)}</strong> · press play to listen`;
       els.bar.style.width = '0%';
     }
-    const icon = els.play.querySelector('i');
-    icon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+    els.play.querySelector('use').setAttribute('href', `assets/icons.svg#i-${playing ? 'pause' : 'play'}`);
     els.play.setAttribute('aria-label', playing ? 'Pause recitation' : 'Play recitation');
     els.play.classList.toggle('is-playing', playing);
   }
@@ -147,7 +162,7 @@
     if (i >= current.ayahs.length) {
       // Surah finished
       stop();
-      els.now.textContent = `${current.meta.englishName} · finished`;
+      els.now.innerHTML = `<strong>${escapeHtml(current.meta.englishName)}</strong> · finished`;
       return;
     }
     playIndex = Math.max(0, i);
@@ -206,6 +221,7 @@
       reciter: root.querySelector('#quran-reciter'),
       translation: root.querySelector('#quran-translation'),
       play: root.querySelector('#quran-play'),
+      player: root.querySelector('.quran-player'),
       prevAyah: root.querySelector('#quran-prev-ayah'),
       nextAyah: root.querySelector('#quran-next-ayah'),
       now: root.querySelector('#quran-now'),

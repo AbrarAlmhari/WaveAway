@@ -20,6 +20,9 @@
   --on-hero-soft: #C3DDF0;
   --on-hero-accent: #8CC4EA;
   --on-hero-quote: #A9D3EF;
+  --game-bubble-1: #1B69AE;  /* bubble game, on the --hero area */
+  --game-bubble-2: #12335F;
+  --game-bubble-3: #8CC4EA;
 
   --font-heading: "Urbanist", sans-serif;            /* 600 */
   --font-body: "Figtree", sans-serif;                /* 400, 500, 600 */

@@ -1,55 +1,31 @@
-<div class="chat-full-container">
-  <div class="chat-header">
-    <h2>AI Therapy Assistant</h2>
-    <p class="chat-subtitle">A safe space to share your thoughts and feelings</p>
+<div class="page-head">
+  <h1 class="page-title">Venting bot</h1>
+  <p class="page-sub">A safe space to share your thoughts and feelings.</p>
+</div>
+
+<div class="chat-panel">
+  <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversation">
+    <div class="message ai-message"><span class="visually-hidden">WaveAway said: </span><div class="message-content"><p>Hello! I'm here to listen and support you. How are you feeling today?</p></div></div>
   </div>
-  
-  <div class="chat-panel">
-    <div class="chat-messages" id="chat-messages">
-      <div class="message ai-message">
-        <div class="message-avatar">
-          <div class="avatar-icon">AI</div>
-        </div>
-        <div class="message-content">
-          <p>Hello! I'm here to listen and support you. How are you feeling today?</p>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Typing indicator -->
-    <div class="typing-indicator" id="typing-indicator" style="display: none;">
-      <div class="message-avatar">
-        <div class="avatar-icon">AI</div>
-      </div>
-      <div class="dots">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-    </div>
+  <!-- Typing indicator: the WaveAway line drawing itself -->
+  <div class="typing-indicator" id="typing-indicator" hidden>
+    <span class="visually-hidden">WaveAway is typing</span>
+    <svg viewBox="0 0 94 68" aria-hidden="true"><path d="M6 6C10.5 15 15.5 62 24 62S34 14 42 14S51.5 54 60 54C67.5 54 68.5 38 79 38H88" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/></svg>
   </div>
-  
-  <div class="chat-input-area">
-    <input type="text" id="message-input" placeholder="Type your message here...">
-    <button id="send-btn">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
-    </button>
-    <button id="mic-btn" title="Speak" aria-label="Speak">
-      🎤
-    </button>
-  </div>
-  
-  <div class="chat-footer">
-    <button id="reset-chat-btn" class="reset-chat-btn">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 2v6h6"></path>
-        <path d="M3 13a9 9 0 1 0 3-7.7L3 8"></path>
-      </svg>
-      Reset Conversation
-    </button>
-    <p class="disclaimer">This is an AI assistant for emotional support only. Not a replacement for professional mental health services.</p>
-  </div>
+</div>
+
+<form class="chat-input-area" id="chat-form" novalidate>
+  <label class="visually-hidden" for="message-input">Your message</label>
+  <input class="field" type="text" id="message-input" placeholder="Type your message…" autocomplete="off" maxlength="2000">
+  <button type="button" class="icon-btn" id="mic-btn" aria-label="Speak your message" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-mic"/></svg>
+  </button>
+  <button type="submit" class="icon-btn btn-primary" id="send-btn" aria-label="Send">
+    <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow-up"/></svg>
+  </button>
+</form>
+
+<div class="chat-footer">
+  <button type="button" class="link-btn" id="reset-chat-btn">Reset conversation</button>
+  <p class="disclaimer">AI for emotional support only. Not a replacement for professional mental health services.</p>
 </div>

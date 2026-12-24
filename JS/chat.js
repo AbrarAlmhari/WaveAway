@@ -872,66 +872,68 @@ let responseEngine = null;
 
 // Function to initialize the chat system
 function initializeChat() {
-  console.log('Initializing WaveAway AI Therapy Assistant');
-  
   // Create the response engine
   responseEngine = new ResponseEngine(knowledgeBase);
-  
+
+  const GREETING = "Hello! I'm here to listen and support you. How are you feeling today?";
   const chatMessages = document.getElementById('chat-messages');
   const messageInput = document.getElementById('message-input');
   const sendBtn = document.getElementById('send-btn');
+  const form = document.getElementById('chat-form');
   const typingIndicator = document.getElementById('typing-indicator');
   const micBtn = document.getElementById('mic-btn');
-  // Check if elements exist
-  if (!chatMessages || !messageInput || !sendBtn) {
+  if (!chatMessages || !messageInput || !sendBtn || !form) {
       console.error('Chat elements not found');
       return;
   }
-  
-  // Send message when button is clicked
-  sendBtn.addEventListener('click', sendMessage);
-  
-  // Send message when Enter key is pressed
-  messageInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') {
-          e.preventDefault(); // Prevent default to avoid form submission
-          sendMessage();
-      }
+
+  // Enter (or the send button) submits the form
+  form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage();
   });
 
-  if (micBtn && 'webkitSpeechRecognition' in window) {
-    const recognition = new webkitSpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-US';
+  // Speech input: speak, and the words are sent as a message
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn && Recognition) {
+      const recognition = new Recognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
 
-    micBtn.addEventListener('click', () => {
-        recognition.start();
-        micBtn.disabled = true;
-        micBtn.textContent = '🎙️'; // Show it's listening
-    });
+      const setListening = (on) => {
+          micBtn.classList.toggle('listening', on);
+          micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          micBtn.setAttribute('aria-label', on ? 'Listening… press to stop' : 'Speak your message');
+      };
+      let listening = false;
 
-    recognition.onresult = function(event) {
-        const transcript = event.results[0][0].transcript;
-        messageInput.value = transcript;
-        micBtn.textContent = '🎤';
-        micBtn.disabled = false;
-        sendMessage(); // Automatically send the message
-    };
+      micBtn.addEventListener('click', () => {
+          if (listening) { recognition.stop(); return; }
+          try {
+              recognition.start();
+              listening = true;
+              setListening(true);
+          } catch (err) {
+              console.error('Speech recognition could not start:', err);
+          }
+      });
+      recognition.onresult = function(event) {
+          const transcript = event.results[0][0].transcript;
+          messageInput.value = transcript;
+          sendMessage(); // Automatically send the message
+      };
+      recognition.onerror = function(event) {
+          console.error('Speech recognition error:', event.error);
+      };
+      recognition.onend = function() {
+          listening = false;
+          setListening(false);
+      };
+  } else if (micBtn) {
+      micBtn.hidden = true; // Hide mic if not supported
+  }
 
-    recognition.onerror = function(event) {
-        console.error('Speech recognition error:', event.error);
-        micBtn.textContent = '🎤';
-        micBtn.disabled = false;
-    };
-
-    recognition.onend = function() {
-        micBtn.textContent = '🎤';
-        micBtn.disabled = false;
-    };
-} else {
-    if (micBtn) micBtn.style.display = 'none'; // Hide mic if not supported
-}
   // Recent turns sent to the AI so it remembers the conversation
   const history = [];
   const MAX_HISTORY = 12;
@@ -990,136 +992,76 @@ function initializeChat() {
       hideTypingIndicator();
       addMessage(reply, 'ai');
       remember('assistant', reply);
-      scrollToBottom();
       busy = false;
       sendBtn.disabled = false;
   }
 
-  // Reset button: clear the conversation (it was not wired up before)
+  // Reset: clear the conversation and start again with the greeting
   const resetBtn = document.getElementById('reset-chat-btn');
   if (resetBtn) {
       resetBtn.addEventListener('click', () => {
           history.length = 0;
           responseEngine.resetConversation();
           chatMessages.innerHTML = '';
-          addMessage("Hello! I'm here to listen and support you. How are you feeling today?", 'ai');
+          addMessage(GREETING, 'ai');
           messageInput.focus();
       });
   }
 
-  /**
-   * Calculate a response time based on message length for more natural interaction
-   * @param {string} message - User message
-   * @returns {number} - Milliseconds to delay
-   */
+  // A response time based on message length, for a more natural feel
   function calculateResponseTime(message) {
-      // Base delay
       const baseDelay = 800;
-      
-      // Additional delay based on message length (reading time)
       const readingDelay = Math.min(message.length * 25, 1500);
-      
-      // Slight random variation
       const randomVariation = Math.random() * 500;
-      
       return baseDelay + readingDelay + randomVariation;
   }
 
-  /**
-   * Add a message to the chat display
-   * @param {string} message - Message text
-   * @param {string} sender - 'user' or 'ai'
-   */
+  // Add a message bubble (AI on the left, the user on the right)
   function addMessage(message, sender) {
-      // Create message container
       const messageDiv = document.createElement('div');
-      messageDiv.classList.add('message');
-      messageDiv.classList.add(sender + '-message');
-      
-      // Create avatar
-      const avatarDiv = document.createElement('div');
-      avatarDiv.classList.add('message-avatar');
-      
-      const avatarIcon = document.createElement('div');
-      avatarIcon.classList.add('avatar-icon');
-      avatarIcon.textContent = sender === 'user' ? 'ME' : 'AI';
-      
-      avatarDiv.appendChild(avatarIcon);
-      
-      // Create message content
+      messageDiv.classList.add('message', `${sender}-message`);
+
+      const who = document.createElement('span');
+      who.className = 'visually-hidden';
+      who.textContent = sender === 'user' ? 'You said: ' : 'WaveAway said: ';
+
       const contentDiv = document.createElement('div');
       contentDiv.classList.add('message-content');
-      
-      // Process message for paragraphs and formatting
-      const formattedMessage = processMessageText(message);
-      contentDiv.innerHTML = formattedMessage;
-      
-      // Assemble message
-      messageDiv.appendChild(avatarDiv);
-      messageDiv.appendChild(contentDiv);
-      
-      // Add to chat
+      contentDiv.innerHTML = processMessageText(message);
+
+      messageDiv.append(who, contentDiv);
       chatMessages.appendChild(messageDiv);
-      
-      // Scroll to bottom
       scrollToBottom();
   }
-  
-  /**
-   * Process message text to handle simple formatting
-   * @param {string} text - Plain message text
-   * @returns {string} - HTML formatted message
-   */
+
+  // Simple formatting: paragraphs, **bold**, *italic*, line breaks
   function processMessageText(text) {
       // Escape HTML first so replies can never inject markup
       const safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      // Split into paragraphs
-      const paragraphs = safe.split(/\n{2,}/);
-      
-      // Process each paragraph
-      const processedParagraphs = paragraphs.map(paragraph => {
+      return safe.split(/\n{2,}/).map((paragraph) => {
           if (!paragraph.trim()) return '';
-          
-          // Handle basic markdown-style formatting
-          let processed = paragraph
-              // Bold
+          const processed = paragraph
               .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-              // Italic
               .replace(/\*(.*?)\*/g, '<em>$1</em>')
-              // Line breaks
               .replace(/\n/g, '<br>');
-              
           return `<p>${processed}</p>`;
-      });
-      
-      return processedParagraphs.join('');
+      }).join('');
   }
-  
-  /**
-   * Show typing indicator
-   */
+
   function showTypingIndicator() {
-      if (typingIndicator) {
-          typingIndicator.style.display = 'flex';
-      }
+      if (typingIndicator) typingIndicator.hidden = false;
+      scrollToBottom();
   }
-  
-  /**
-   * Hide typing indicator
-   */
+
   function hideTypingIndicator() {
-      if (typingIndicator) {
-          typingIndicator.style.display = 'none';
-      }
+      if (typingIndicator) typingIndicator.hidden = true;
   }
-  
-  
-   
+
   function scrollToBottom() {
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      const panel = chatMessages.parentElement;
+      panel.scrollTop = panel.scrollHeight;
   }
-  
-  // Initial scroll to bottom in case there are messages
+
   scrollToBottom();
 }
 

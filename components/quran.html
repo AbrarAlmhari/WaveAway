@@ -1,17 +1,17 @@
 <div class="quran-wrap">
-  <div class="quran-head">
-    <h2>Quran</h2>
-    <p class="quran-sub">Read with translation, or listen and follow along verse by verse.</p>
+  <div class="page-head">
+    <h1 class="page-title">Quran</h1>
+    <p class="page-sub">Read with translation, or listen and follow along verse by verse.</p>
   </div>
 
   <div class="quran-toolbar">
-    <label class="quran-field">
-      <span>Surah</span>
-      <select id="quran-surah" aria-label="Choose a surah"><option>Loading…</option></select>
-    </label>
-    <label class="quran-field">
-      <span>Reciter</span>
-      <select id="quran-reciter" aria-label="Choose a reciter">
+    <div class="quran-field quran-field--surah">
+      <label class="label" for="quran-surah">Surah</label>
+      <select class="field" id="quran-surah"><option>Loading…</option></select>
+    </div>
+    <div class="quran-field quran-field--reciter">
+      <label class="label" for="quran-reciter">Reciter</label>
+      <select class="field" id="quran-reciter">
         <option value="ar.alafasy">Mishary Alafasy</option>
         <option value="ar.abdulbasitmurattal">Abdul Basit</option>
         <option value="ar.husary">Mahmoud Al-Husary</option>
@@ -19,34 +19,34 @@
         <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
         <option value="ar.mahermuaiqly">Maher Al-Muaiqly</option>
       </select>
-    </label>
-    <label class="quran-toggle">
+    </div>
+    <label class="switch quran-switch">
       <input type="checkbox" id="quran-translation" checked>
-      <span class="quran-toggle-track" aria-hidden="true"></span>
+      <span class="switch-track" aria-hidden="true"></span>
       <span>English translation</span>
     </label>
   </div>
 
-  <div class="quran-player" aria-label="Recitation player">
-    <button type="button" class="quran-ctrl" id="quran-prev-ayah" aria-label="Previous verse" title="Previous verse"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
-    <button type="button" class="quran-ctrl play" id="quran-play" aria-label="Play recitation" title="Play recitation"><i class="fas fa-play" aria-hidden="true"></i></button>
-    <button type="button" class="quran-ctrl" id="quran-next-ayah" aria-label="Next verse" title="Next verse"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+  <div class="quran-player" role="group" aria-label="Recitation player">
+    <button type="button" class="quran-ctrl" id="quran-prev-ayah" aria-label="Previous verse"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-prev"/></svg></button>
+    <button type="button" class="quran-ctrl play" id="quran-play" aria-label="Play recitation"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-play"/></svg></button>
+    <button type="button" class="quran-ctrl" id="quran-next-ayah" aria-label="Next verse"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-next"/></svg></button>
     <div class="quran-now">
-      <span class="quran-now-label" id="quran-now">Press play to listen</span>
-      <div class="quran-progress"><span id="quran-progress-bar"></span></div>
+      <p class="quran-now-label" id="quran-now" aria-live="polite">Press play to listen</p>
+      <div class="quran-progress" aria-hidden="true"><span id="quran-progress-bar"></span></div>
     </div>
   </div>
 
   <div class="quran-reader" id="quran-reader">
     <div class="quran-surah-head" id="quran-surah-head"></div>
-    <div class="quran-bismillah" id="quran-bismillah" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-    <ol class="quran-ayahs" id="quran-ayahs" aria-live="polite"></ol>
+    <p class="quran-bismillah" id="quran-bismillah" lang="ar" dir="rtl" hidden></p>
+    <ol class="quran-ayahs" id="quran-ayahs"></ol>
     <div class="quran-status" id="quran-status" role="status"></div>
   </div>
 
   <div class="quran-surah-nav">
-    <button type="button" class="quran-nav-btn" id="quran-prev-surah"><i class="fas fa-chevron-left" aria-hidden="true"></i> <span>Previous surah</span></button>
-    <button type="button" class="quran-nav-btn" id="quran-next-surah"><span>Next surah</span> <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-outline quran-nav-btn" id="quran-prev-surah"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-chevron-left"/></svg>Previous surah</button>
+    <button type="button" class="btn btn-outline quran-nav-btn" id="quran-next-surah">Next surah<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-chevron-right"/></svg></button>
   </div>
   <p class="quran-credit">Text, translation (Saheeh International) and audio from <a href="https://alquran.cloud" target="_blank" rel="noopener">alquran.cloud</a>.</p>
 </div>

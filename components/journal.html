@@ -1,29 +1,50 @@
-<div class="journal-container">
-  <div class="journal-tabs">
-    <button class="journal-tab active" data-section="write">Write</button>
-    <button class="journal-tab" data-section="history">History</button>
-  </div>
-  
-  <div class="journal-section active" id="write-section">
-    <h2>Your Journal</h2>
-    <form class="journal-form">
-      <input type="text" placeholder="Title" id="journal-title">
-      <textarea id="journal-content" placeholder="Write your thoughts here..."></textarea>
-      <button type="submit" class="save-btn">Save Entry</button>
+<div class="page-head">
+  <h1 class="page-title">Your journal</h1>
+</div>
+
+<!-- Phone only: switch between writing and history -->
+<div class="segmented journal-switch" role="tablist" aria-label="Journal">
+  <button type="button" class="journal-tab" role="tab" id="journal-tab-write" data-section="write" aria-selected="true" aria-controls="write-section">Write</button>
+  <button type="button" class="journal-tab" role="tab" id="journal-tab-history" data-section="history" aria-selected="false" aria-controls="history-section" tabindex="-1">History</button>
+</div>
+
+<div class="journal-layout" data-show="write">
+  <section class="journal-section journal-write" id="write-section" role="tabpanel" aria-labelledby="journal-tab-write">
+    <form class="journal-form" novalidate>
+      <div class="journal-paper">
+        <label class="visually-hidden" for="journal-title">Title</label>
+        <input type="text" id="journal-title" class="journal-title-input" placeholder="Title" maxlength="120" autocomplete="off">
+        <label class="visually-hidden" for="journal-content">Your thoughts</label>
+        <textarea id="journal-content" class="journal-text" placeholder="Write your thoughts here…"></textarea>
+      </div>
+      <div class="journal-actions">
+        <button type="submit" class="btn btn-primary save-btn">Save entry</button>
+      </div>
     </form>
-  </div>
-  
-  <div class="journal-section" id="history-section">
-    <h2>Entry History</h2>
-    <div class="journal-filter">
-      <label for="sort-entries">Sort by:</label>
-      <select id="sort-entries">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
+  </section>
+
+  <section class="journal-section journal-history" id="history-section" role="tabpanel" aria-labelledby="journal-history-title">
+    <h2 class="section-title" id="journal-history-title">Entry history</h2>
+    <div>
+      <label class="label" for="sort-entries">Sort by</label>
+      <select class="field" id="sort-entries">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
       </select>
     </div>
-    <div class="entries-container" id="entries-list">
-      <p class="no-entries-message">No journal entries yet.</p>
-    </div>
-  </div>
+    <ul class="journal-entries" id="entries-list"></ul>
+  </section>
 </div>
+
+<dialog class="journal-dialog" id="journal-dialog" aria-labelledby="journal-dialog-title">
+  <div class="journal-dialog-inner">
+    <div class="journal-dialog-head">
+      <div>
+        <h2 id="journal-dialog-title"></h2>
+        <p class="journal-dialog-date"></p>
+      </div>
+      <button type="button" class="icon-btn journal-dialog-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-close"/></svg></button>
+    </div>
+    <div class="journal-dialog-body"></div>
+  </div>
+</dialog>

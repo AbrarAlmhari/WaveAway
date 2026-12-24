@@ -1,129 +1,70 @@
-// Audio player functionality with looping
-// initializeAudioPlayer() is called once by main.js when the tab is first shown
-
-//main initialization function for the audio player
-function initializeAudioPlayer() {
-  console.log('Initializing enhanced audio player');
-  
-  // Get all audio elements
-  const audioElements = document.querySelectorAll('.audio-item audio');
-  
-  if (audioElements.length === 0) {
-    console.warn('No audio elements found. DOM might not be fully loaded yet.');
-    setTimeout(initializeAudioPlayer, 300);
-    return;
+// Relaxing sounds. Each card has one Play/Stop button and a volume slider.
+// Sounds loop, and only one plays at a time (starting one stops the others).
+// initializeAudioPlayer() is called once by main.js when the page is first shown.
+(function () {
+  function toast(message) {
+    window.WaveAway && window.WaveAway.showToast && window.WaveAway.showToast(message);
   }
-  
-  console.log(`Found ${audioElements.length} audio elements`);
-  
-  // Set loop attribute on all audio elements
-  audioElements.forEach(audio => {
-    audio.loop = true;
-    audio.addEventListener('play', (e) => {
-      console.log(`Now playing: ${e.target.closest('.audio-item').querySelector('h3').textContent}`);
-      
-      //Update UI to show active track
-      const activeItem = e.target.closest('.audio-item');
-      document.querySelectorAll('.audio-item').forEach(item => {
-        if (item !== activeItem) {
-          item.classList.remove('playing');
-        }
-      });
-      activeItem.classList.add('playing');
-      
-      //to pause other audio elements when one starts playing
-      audioElements.forEach(other => {
-        if (other !== audio && !other.paused) {
-          other.pause();
-          other.closest('.audio-item').classList.remove('playing');
-          const otherBtn = other.closest('.audio-item').querySelector('.play-btn');
-          if (otherBtn) {
-            otherBtn.innerHTML = '<i class="fas fa-play"></i>';
-          }
-        }
-      });
-    });
-    
-    //error handling for audio loading issues
-    audio.addEventListener('error', (e) => {
-      console.error('Audio error:', e);
-      const audioItem = audio.closest('.audio-item');
-      if (audioItem) {
-        audioItem.classList.add('error');
-        const title = audioItem.querySelector('.audio-title');
-        if (title) {
-          title.innerHTML += ' <span class="error-text">(Error loading audio)</span>';
-        }
-      }
-    });
-  });
-  
-  // Setup play/pause buttons
-  const playButtons = document.querySelectorAll('.audio-item .play-btn');
-  console.log(`Found ${playButtons.length} play buttons`);
-  
-  playButtons.forEach(button => {
-    button.addEventListener('click', function() {
-      const audioItem = this.closest('.audio-item');
-      const audio = audioItem.querySelector('audio');
-      
-      if (!audio) {
-        console.error('No audio element found in this item', audioItem);
-        return;
-      }
-      
-      if (audio.paused) {
-        //Play the audio
-        console.log('Attempting to play audio:', audio.querySelector('source').src);
-        audio.play()
-          .then(() => {
-            button.innerHTML = '<i class="fas fa-pause"></i>';
-            audioItem.classList.add('playing');
-            console.log('Audio playback started successfully');
-          })
-          .catch(error => {
-            console.error('Error playing audio:', error);
-            (window.WaveAway && window.WaveAway.showToast ? window.WaveAway.showToast('Unable to play audio. Please check if the audio file exists at the correct path.') : alert('Unable to play audio. Please check if the audio file exists at the correct path.'));
-          });
-      } else {
-        //Pause this audio
-        audio.pause();
-        button.innerHTML = '<i class="fas fa-play"></i>';
-        audioItem.classList.remove('playing');
-      }
-    });
-  });
-  
-  //Setup stop buttons
-  const stopButtons = document.querySelectorAll('.audio-item .stop-btn');
-  stopButtons.forEach(button => {
-    button.addEventListener('click', function() {
-      const audioItem = this.closest('.audio-item');
-      const audio = audioItem.querySelector('audio');
-      const playButton = audioItem.querySelector('.play-btn');
-      
-      if (!audio) return;
-      
-      //Stop audio and reset
+
+  function initializeAudioPlayer() {
+    const items = document.querySelectorAll('#audio-player .audio-item');
+
+    function setState(item, playing) {
+      const btn = item.querySelector('.play-btn');
+      const title = item.querySelector('.audio-title').textContent;
+      item.classList.toggle('playing', playing);
+      btn.textContent = playing ? 'Stop' : 'Play';
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btn.setAttribute('aria-label', `${playing ? 'Stop' : 'Play'} ${title}`);
+    }
+
+    function stop(item) {
+      const audio = item.querySelector('audio');
       audio.pause();
       audio.currentTime = 0;
-      if (playButton) {
-        playButton.innerHTML = '<i class="fas fa-play"></i>';
-      }
-      audioItem.classList.remove('playing');
+      setState(item, false);
+    }
+
+    items.forEach((item) => {
+      const audio = item.querySelector('audio');
+      const btn = item.querySelector('.play-btn');
+      const slider = item.querySelector('.volume-slider');
+      audio.loop = true;
+      audio.volume = slider.value / 100;
+
+      audio.addEventListener('play', () => {
+        items.forEach((other) => { if (other !== item && !other.querySelector('audio').paused) stop(other); });
+        setState(item, true);
+      });
+      audio.addEventListener('pause', () => setState(item, false));
+      audio.addEventListener('error', () => {
+        item.classList.add('error');
+        setState(item, false);
+        btn.disabled = true;
+        if (!item.querySelector('.audio-error')) {
+          const note = document.createElement('p');
+          note.className = 'audio-error';
+          note.textContent = 'This sound could not be loaded.';
+          item.querySelector('.audio-controls').after(note);
+        }
+      }, true);
+
+      btn.addEventListener('click', () => {
+        if (audio.paused) {
+          btn.textContent = 'Loading…';
+          audio.play().catch((err) => {
+            console.error('Error playing audio:', err);
+            setState(item, false);
+            toast('Unable to play this sound right now.');
+          });
+        } else {
+          stop(item);
+        }
+      });
+
+      slider.addEventListener('input', () => { audio.volume = slider.value / 100; });
     });
-  });
-  
-  //volume slider functionality
-  const volumeSliders = document.querySelectorAll('.audio-item .volume-slider');
-  volumeSliders.forEach(slider => {
-    const audioItem = slider.closest('.audio-item');
-    const audio = audioItem.querySelector('audio');
-    
-    if (!audio) return;
-        audio.volume = slider.value / 100;
-        slider.addEventListener('input', function() {
-      audio.volume = this.value / 100;
-    });
-  });
-}
+  }
+
+  window.initializeAudioPlayer = initializeAudioPlayer;
+})();

@@ -1,27 +1,24 @@
-<h2>Bubble Burst Therapy</h2>
-<p>Pop the bubbles to release stress. Each bubble represents a worry floating away.</p>
+<div class="page-head">
+  <h1 class="page-title">Bubble burst</h1>
+  <p class="page-sub">Pop the bubbles to release stress. Each bubble is a worry floating away.</p>
+</div>
 
 <div class="bubble-controls">
   <div class="bubble-stats">
-    <div class="stat-item">
-      <strong>Bubbles Popped:</strong> <span id="bubbles-popped">0</span>
-    </div>
-    <div class="stat-item">
-      <strong>Time Left:</strong> <span id="game-time">60</span>s
-    </div>
+    <p class="stat-item">Bubbles popped<br><span class="stat-value" id="bubbles-popped">0</span></p>
+    <p class="stat-item">Time left<br><span class="stat-value"><span id="game-time">60</span>s</span></p>
   </div>
   <div class="game-buttons">
-    <button class="game-btn primary-btn" id="start-game">Start Game</button>
-    <button class="game-btn" id="reset-game">Reset</button>
+    <button type="button" class="btn btn-primary" id="start-game">Start game</button>
+    <button type="button" class="btn btn-outline" id="reset-game">Reset</button>
   </div>
 </div>
 
 <div class="bubble-game-area">
-  <div id="bubble-container">
-    <div class="wave"></div>
-    <div class="wave wave-2"></div>
+  <div id="bubble-container" aria-label="Bubble area">
+    <svg class="game-wave" aria-hidden="true" viewBox="0 0 1000 90" preserveAspectRatio="none">
+      <path d="M-20.00 18.00C43.13 18.00 90.21 50.00 153.33 50.00C216.46 50.00 263.54 18.00 326.67 18.00C389.79 18.00 436.87 50.00 500.00 50.00C563.13 50.00 610.21 18.00 673.33 18.00C736.46 18.00 783.54 50.00 846.67 50.00C909.79 50.00 956.87 18.00 1020.00 18.00V100H-20Z" fill="currentColor"/>
+    </svg>
   </div>
-  <div class="instructions">
-    <p><i>Click on bubbles to pop them. Try to pop as many as you can before time runs out!</i></p>
-  </div>
+  <p class="instructions">Click or tap the bubbles to pop them. Try to pop as many as you can before time runs out!</p>
 </div>
