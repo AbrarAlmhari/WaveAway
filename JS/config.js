@@ -9,3 +9,6 @@
 window.WAVEAWAY_CONFIG = {
   chatApiUrl: '',
 };
+window.WAVEAWAY_CONFIG = {
+  chatApiUrl: 'https://waveaway-chat.abyr47945.workers.dev',
+};
